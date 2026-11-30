@@ -50,6 +50,7 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
   if (!products.length) return { status: 'no-results', seen };   // seen = ผลค้นที่ cloud เห็นจริง ไว้ไล่ว่าทำไมไม่ผ่าน
   if (${dry}) return { status: 'dry', products };
   const before = await selected();
+  if (!expected.every(title => before.includes(title))) return { status: 'selection-unverified', products, expected, before };
   const diagnostics = () => page.evaluate(() => [...document.querySelectorAll('ytcp-dialog#main-dialog button, #save, #save button, ytcp-button#save')].map(e => ({tag:e.tagName,id:e.id,text:e.innerText?.trim().slice(0,80),disabled:e.disabled,aria:e.getAttribute('aria-disabled')})));
   const done = page.getByRole('button', { name: /^(เสร็จ|เสร็จสิ้น|Done)$/ }).last();
   await done.click({ timeout: 15000 });
