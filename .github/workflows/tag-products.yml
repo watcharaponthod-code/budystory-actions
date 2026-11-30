@@ -11,7 +11,14 @@ on:
     - cron: '5 8 * * *'              # 15:05 เก็บตก
   workflow_dispatch:
     inputs:
-      recovery: { description: 'Explicit retry: desk-fan (known failed video only)', required: false, default: '' }
+      recovery:
+        description: 'Retry known failed video (desk-fan = 0YSvh2FDoZs)'
+        type: choice
+        required: false
+        default: ''
+        options:
+          - ''
+          - desk-fan
       days: { description: 'ย้อนหลังกี่วัน', required: false, default: '3' }
       limit: { description: 'ปักสูงสุดกี่คลิป', required: false, default: '5' }
       dry: { description: 'dry-run (ค้นอย่างเดียว ไม่กดจริง)', required: false, default: 'false' }
@@ -48,4 +55,5 @@ jobs:
           YT_STORAGE_STATE: ${{ secrets.YT_STORAGE_STATE }}
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.49.1
+          node --test scripts/shopping_save.test.mjs
           node scripts/tag_cloud.mjs

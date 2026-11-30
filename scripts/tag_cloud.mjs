@@ -3,6 +3,7 @@
 // choose + tagOne คัดลอกจาก scripts/tag_products.mjs ของโปรเจกต์ (ตัวที่เคยรันบนเครื่อง) แก้ที่นั่น = แก้ที่นี่ด้วย
 import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
+import { finishShoppingPicker } from './shopping_save.mjs';
 
 const W = process.env.WORKER_URL, K = process.env.CF_RUN_KEY, dry = process.env.DRY === 'true', PER_CLIP = 1;
 const CHANNEL = 'UCJ5qIG4kQvvMlN8BR98gjeA';
@@ -13,7 +14,7 @@ function choose(results, must, min, max = Infinity) {
     .filter(r => must.every(m => r.title.toLowerCase().includes(m)) && r.price >= min && r.price <= max).sort((a, b) => b.price * b.pct - a.price * a.pct)[0];
 }
 
-// 11-25 คำค้นของฮิตรายสัปดาห์เป็นชื่อร้านยาวโดนตัด ('กระเป๋าโท้ตเก็บอาหาร 6 12Lกระเป๋าใส่อาหา') Studio ค้นไม่เจอ → ข้อสองค้นด้วยชื่อสั้น cat ช่วงราคากว้างขึ้น
+// คำค้นของฮิตรายสัปดาห์เป็นชื่อร้านยาวโดนตัด ('กระเป๋าโท้ตเก็บอาหาร 6 12Lกระเป๋าใส่อาหา') Studio ค้นไม่เจอ → ข้อสองค้นด้วยชื่อสั้น cat คงเงื่อนไขหมวดและช่วงราคาเดิม
 // รันใน Chrome: คืน {status, products}. คลิกด้วย JS เพราะ Studio รายงาน element เป็น hidden กับ Playwright
 const tagOne = (id, queries, dry, retag) => `async (page) => {
   const sleep = ms => page.waitForTimeout(ms);
@@ -52,12 +53,9 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
   const before = await selected();
   if (!expected.every(title => before.includes(title))) return { status: 'selection-unverified', products, expected, before };
   const diagnostics = () => page.evaluate(() => [...document.querySelectorAll('ytcp-dialog#main-dialog button, #save, #save button, ytcp-button#save')].map(e => ({tag:e.tagName,id:e.id,text:e.innerText?.trim().slice(0,80),disabled:e.disabled,aria:e.getAttribute('aria-disabled')})));
-  const done = page.getByRole('button', { name: /^(เสร็จ|เสร็จสิ้น|Done)$/ }).last();
-  await done.click({ timeout: 15000 });
-  // Studio uses both legacy ytcp-button and newer button-shape controls.
-  const save = page.getByRole('button', { name: /^(บันทึก|Save)$/ }).first();
-  try { await save.click({ timeout: 30000 }); }
-  catch { return { status: 'save-unavailable', products, before, controls: await diagnostics() }; }
+  const finish = ${finishShoppingPicker.toString()};
+  const transition = await finish(page);
+  if (!transition.ok) return { status: 'save-unavailable', products, expected, before, ...transition };
   await sleep(5000);
   await page.reload({ timeout: 45000, waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#shopping-toolbar-edit', { state: 'attached', timeout: 30000 });
