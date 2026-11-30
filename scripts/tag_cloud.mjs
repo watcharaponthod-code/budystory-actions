@@ -20,13 +20,16 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
   await page.goto('https://studio.youtube.com/video/${id}/edit', { timeout: 45000, waitUntil: 'commit' }).catch(() => {});
   try { await page.waitForSelector('#shopping-toolbar-edit', { state: 'attached', timeout: 30000 }); } catch { return { status: 'no-toolbar' }; }   // ยังไม่เผยแพร่/ติดแท็กไม่ได้
   await sleep(3000);
-  const has = () => page.evaluate(() => !document.querySelector('.ytcpShoppingProductTaggingToolbarNoProductsMessage'));
-  if (!${retag} && await has()) return { status: 'already' };
+  const selected = () => page.evaluate(() => [...document.querySelectorAll('ytcp-dialog#main-dialog .ytshoppingProductPickerSelectedProduct .ytcpYtshoppingProductProductTitle, ytcp-dialog#main-dialog [class*=SelectedProduct] [class*=ProductTitle]')].map(e => e.textContent.trim()).filter(Boolean));
+  // Never infer success from the absence of an empty-state message.
+
   await page.evaluate(() => document.querySelector('#shopping-toolbar-edit').click());
   await page.waitForSelector('ytcp-dialog#main-dialog #search-input', { state: 'attached', timeout: 20000 });
   await sleep(1500);
   if (${retag} && !${dry}) { await page.evaluate(() => document.querySelector('ytcp-dialog#main-dialog .ytshoppingProductPickerSelectedProductClearAll button')?.click()); await sleep(1500); }   // --retag: ล้างของเดิมก่อน
-  const products = []; let seen = [];
+  const existing = await selected();
+  if (existing.length) return { status: 'needs-review', existing }; // preserve existing tags; no blind replacement
+  const products = []; const expected = []; let seen = [];
   for (const P of ${JSON.stringify(queries)}) {
     const q = P.q;
     if (products.length >= ${PER_CLIP}) break;
@@ -40,29 +43,34 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
       if ((p = choose(r, P.must, P.min, P.max ?? Infinity))) break;   // รอจนผลค้นมีรุ่นที่ค้นจริง (ผลค้างจากคำค้นก่อน/รายการแนะนำเริ่มต้นไม่ผ่าน)
     }
     if (!p || products.some(x => x.startsWith(p.title.slice(0, 50)))) continue;
+    expected.push(p.title);
     products.push(p.title.slice(0, 50) + ' ฿' + p.price + ' ' + p.pct + '%');
     if (!${dry}) { await page.evaluate(i => document.querySelectorAll('ytcp-dialog#main-dialog ytshopping-product-picker-search-result')[i].querySelector('.tag-product-button').click(), p.i); await sleep(1200); }
   }
   if (!products.length) return { status: 'no-results', seen };   // seen = ผลค้นที่ cloud เห็นจริง ไว้ไล่ว่าทำไมไม่ผ่าน
   if (${dry}) return { status: 'dry', products };
-  const header = await page.evaluate(() => document.querySelector('ytcp-dialog#main-dialog .ytshoppingProductPickerHeaderTitle')?.innerText || '');
-  await page.evaluate(() => [...document.querySelectorAll('ytcp-dialog#main-dialog .footer button')].find(b => b.innerText.trim() === 'เสร็จ').click());
-  // 11-25: บน cloud กด "บันทึก" ตอนปุ่มยัง disabled → ข้าม → โหลดใหม่ของหาย · รอปุ่มพร้อม (≤20 วิ) กด แล้วรอ toast "บันทึกการเปลี่ยนแปลงแล้ว"
-  let clicked = false;
-  for (let t = 0; t < 20 && !clicked; t++) {
-    await sleep(1000);
-    clicked = await page.evaluate(() => { const b = document.querySelector('ytcp-button#save button, #save button'); if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return false; b.click(); return true; });
-  }
-  for (let t = 0; t < 15; t++) { await sleep(1000); if (await page.evaluate(() => /บันทึกการเปลี่ยนแปลงแล้ว|Changes saved/.test([...document.querySelectorAll('tp-yt-paper-toast, ytcp-toast')].map(e => e.innerText).join(' ')))) break; }
-  await sleep(2000);
-  // พิสูจน์: โหลดหน้าใหม่แล้วต้องยังเห็นสินค้า
-  await page.goto('https://studio.youtube.com/video/${id}/edit', { timeout: 45000, waitUntil: 'commit' }).catch(() => {});
-  await page.waitForSelector('#shopping-toolbar-edit', { state: 'attached', timeout: 30000 }).catch(() => {});
-  await sleep(3500);
-  return { status: (await has()) ? 'tagged' : 'not-saved', header, products };
+  const before = await selected();
+  const diagnostics = () => page.evaluate(() => [...document.querySelectorAll('ytcp-dialog#main-dialog button, #save, #save button, ytcp-button#save')].map(e => ({tag:e.tagName,id:e.id,text:e.innerText?.trim().slice(0,80),disabled:e.disabled,aria:e.getAttribute('aria-disabled')})));
+  const done = page.getByRole('button', { name: /^(เสร็จ|เสร็จสิ้น|Done)$/ }).last();
+  await done.click({ timeout: 15000 });
+  // Studio uses both legacy ytcp-button and newer button-shape controls.
+  const save = page.getByRole('button', { name: /^(บันทึก|Save)$/ }).first();
+  try { await save.click({ timeout: 30000 }); }
+  catch { return { status: 'save-unavailable', products, before, controls: await diagnostics() }; }
+  await sleep(5000);
+  await page.reload({ timeout: 45000, waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#shopping-toolbar-edit', { state: 'attached', timeout: 30000 });
+  await sleep(3000);
+  await page.locator('#shopping-toolbar-edit').click();
+  await page.waitForSelector('ytcp-dialog#main-dialog #search-input', { state: 'attached', timeout: 20000 });
+  await sleep(1500);
+  const persisted = await selected();
+  return { status: expected.every(title => persisted.includes(title)) ? 'tagged' : 'not-saved', products, expected, before, persisted, controls: persisted.length ? undefined : await diagnostics() };
+
 }`;
 
-const todo = JSON.parse(await api(`/tagtodo?days=${+process.env.DAYS || 3}`)).slice(0, +process.env.LIMIT || 5);
+const recovery = process.env.RECOVERY === 'desk-fan' ? [{ id: '0YSvh2FDoZs', cat: 'พัดลมตั้งโต๊ะ', q: 'พัดลมตั้งโต๊ะ', must: ['พัดลมตั้งโต๊ะ'], min: 300, max: 1500 }] : null;
+const todo = recovery || JSON.parse(await api(`/tagtodo?days=${+process.env.DAYS || 3}`)).slice(0, +process.env.LIMIT || 5);
 console.log('ต้องปัก', todo.length, 'คลิป');
 if (!todo.length) process.exit(0);   // ไม่มีคลิปรีวิวค้าง = ไม่เปิดเบราว์เซอร์ ไม่แตะบัญชี Google
 
@@ -82,9 +90,9 @@ try {
   }
   if (acct < 0) throw new Error('เข้า Studio ของ BudyStory ไม่ได้ (หน้า ' + new URL(page.url()).hostname + ') — cookie หมดอายุหรือ Google ขอยืนยันตัวตน ต้องส่ง cookie ใหม่');
   for (const c of todo) {
-    let r; try { r = await run(tagOne(c.id, [{ q: c.q, must: c.must, min: c.min, max: c.max ?? undefined }, { q: c.cat, must: [c.cat.toLowerCase()], min: Math.floor(c.min / 2), max: c.max ? c.max * 2 : undefined }], dry, false)); } catch (e) { r = { status: 'error', msg: String(e.message).slice(0, 300) }; }
+    let r; try { r = await run(tagOne(c.id, [{ q: c.q, must: c.must, min: c.min, max: c.max ?? undefined }, { q: c.cat, must: c.must, min: c.min, max: c.max ?? undefined }], dry, false)); } catch (e) { r = { status: 'error', msg: String(e.message).slice(0, 300) }; }
     console.log(c.id, c.cat, JSON.stringify(r));
-    if (!dry) await api(`/tagdone?id=${c.id}&status=${r.status}`);
+    if (!dry && r.status === 'tagged') await api(`/tagdone?id=${c.id}&status=${r.status}`);
     if (!['tagged', 'already', 'dry', 'no-toolbar'].includes(r.status)) fail++;
   }
 } finally { await browser.close(); }

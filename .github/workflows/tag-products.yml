@@ -11,6 +11,7 @@ on:
     - cron: '5 8 * * *'              # 15:05 เก็บตก
   workflow_dispatch:
     inputs:
+      recovery: { description: 'Explicit retry: desk-fan (known failed video only)', required: false, default: '' }
       days: { description: 'ย้อนหลังกี่วัน', required: false, default: '3' }
       limit: { description: 'ปักสูงสุดกี่คลิป', required: false, default: '5' }
       dry: { description: 'dry-run (ค้นอย่างเดียว ไม่กดจริง)', required: false, default: 'false' }
@@ -29,6 +30,7 @@ jobs:
     env:
       WORKER_URL: ${{ secrets.WORKER_URL }}
       CF_RUN_KEY: ${{ secrets.CF_RUN_KEY }}
+      RECOVERY: ${{ github.event.inputs.recovery || '' }}
       DAYS: ${{ github.event.inputs.days || '7' }}
       LIMIT: ${{ github.event.inputs.limit || '5' }}
       DRY: ${{ github.event.inputs.dry || 'false' }}
@@ -37,6 +39,7 @@ jobs:
       - name: Anything to tag?
         id: todo
         run: |
+          if [ "$RECOVERY" = "desk-fan" ]; then echo "n=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           n=$(curl -sf -m 60 "$WORKER_URL/tagtodo?days=$DAYS&key=$CF_RUN_KEY" | jq length)
           echo "n=$n" >> "$GITHUB_OUTPUT"; echo "clips to tag: $n"
       - name: Tag products in YouTube Studio
