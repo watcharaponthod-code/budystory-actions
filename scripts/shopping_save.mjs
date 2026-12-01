@@ -21,11 +21,17 @@ export async function finishShoppingPicker(page) {
         display: s.display, visibility: s.visibility,
         rect: { x:r.x, y:r.y, width:r.width, height:r.height } };
     };
-    // Geometry and structure only: never capture dialog text, input values or URLs.
+    // Geometry and structure, plus title/button labels of the stacked (non-picker) dialog only: never input values or URLs.
+    const blocker = e => {
+      const host = e.parentElement;
+      if (e.tagName !== 'TP-YT-PAPER-DIALOG' || !host || host.id === 'main-dialog') return {};
+      return { dialogText: (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400),
+        dialogButtons: [...e.querySelectorAll('button')].map(b => (b.getAttribute('aria-label') || b.innerText || '').trim().slice(0, 40)).filter(Boolean) };
+    };
     return { active: document.activeElement ? shape(document.activeElement) : null,
       layers: [...document.querySelectorAll('tp-yt-iron-overlay-backdrop, ytcp-dialog, [role="dialog"], [aria-modal="true"]')]
         .filter(e => { const r=e.getBoundingClientRect(); return r.width && r.height; })
-        .slice(0, 20).map(e => ({ ...shape(e), parent: e.parentElement ? shape(e.parentElement) : null })) };
+        .slice(0, 20).map(e => ({ ...shape(e), ...blocker(e), parent: e.parentElement ? shape(e.parentElement) : null })) };
   });
   // Pointer first (short, honest actionability). If a backdrop still covers the target, fall back to
   // real keyboard activation on the exact focused button: no force, no JS click, no element removal.
