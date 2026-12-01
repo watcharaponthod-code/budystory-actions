@@ -27,25 +27,35 @@ export async function finishShoppingPicker(page) {
         .filter(e => { const r=e.getBoundingClientRect(); return r.width && r.height; })
         .slice(0, 20).map(e => ({ ...shape(e), parent: e.parentElement ? shape(e.parentElement) : null })) };
   });
+  // Pointer first (short, honest actionability). If a backdrop still covers the target, fall back to
+  // real keyboard activation on the exact focused button: no force, no JS click, no element removal.
+  const activate = async target => {
+    try { await target.click({ trial: true, timeout: 4000 }); await target.click({ timeout: 8000 }); return 'pointer'; }
+    catch (pointerError) {
+      await target.focus({ timeout: 5000 });
+      if (!(await target.evaluate(el => el === document.activeElement))) {
+        throw new Error('keyboard fallback: target did not take focus (focus trap/overlay). pointer error: ' + String(pointerError.message).split(String.fromCharCode(10))[0]);
+      }
+      await page.keyboard.press('Enter');
+      return 'keyboard';
+    }
+  };
+  let method = 'pointer';
   try {
     // Strict mode refuses ambiguity. :visible excludes retained/hidden dialog copies.
     await done.waitFor({ state: 'visible', timeout: 15000 });
     const picker = done.locator('xpath=ancestor::ytcp-dialog[@id="main-dialog"][1]');
-    stage = 'done-actionability';
-    await done.click({ trial: true, timeout: 15000 });
     stage = 'done-click';
-    await done.click({ timeout: 15000 });
+    method = await activate(done);
     stage = 'picker-close';
     await picker.waitFor({ state: 'hidden', timeout: 15000 });
     // No Save until the picker demonstrably closed.
     stage = 'save-target';
     const save = page.getByRole('button', { name: /^(บันทึก|Save)$/ }).and(page.locator('button:visible'));
     await save.waitFor({ state: 'visible', timeout: 15000 });
-    stage = 'save-actionability';
-    await save.click({ trial: true, timeout: 15000 });
     stage = 'save-click';
-    await save.click({ timeout: 15000 });
-    return { ok: true }; // This is only a transition; caller must verify products after reload.
+    const saveMethod = await activate(save);
+    return { ok: true, method, saveMethod }; // Only a transition; caller must verify products after reload.
   } catch (e) {
     // Keep only actionability details, never a full page, cookie, trace, or screenshot.
     const lines = String(e.message).split('\n').filter(line => !/https?:\/\//i.test(line));

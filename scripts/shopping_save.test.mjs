@@ -16,8 +16,10 @@ function fixture(failure) {
     async click(options) {
       const action = options.trial ? 'trial' : 'click'; events.push(`${name}:${action}`);
       assert.equal(options.force, undefined);
-      if (failure === `${name}:${action}`) throw new Error('element intercepts pointer events\nhttps://example.invalid/private');
-    }
+      if (failure === `${name}:${action}` || failure === `${name}:pointer`) throw new Error('element intercepts pointer events\nhttps://example.invalid/private');
+    },
+    async focus() { events.push(`${name}:focus`); },
+    async evaluate() { return true; }
   });
   const page = {
     locator(selector) {
@@ -25,6 +27,7 @@ function fixture(failure) {
       assert.equal(selector, 'button:visible'); return make('visible');
     },
     getByRole(role, options) { assert.equal(role, 'button'); return make(options.name.test('Save') ? 'save' : 'done-role'); },
+    keyboard: { async press(key) { events.push(`key:${key}`); } },
     async evaluate() { return [{ label: 'เสร็จ', covered: true }]; }
   };
   return { page, events };
@@ -32,11 +35,11 @@ function fixture(failure) {
 
 test('requires picker hidden before attempting Save; success only returns transition', async () => {
   const { page, events } = fixture();
-  assert.deepEqual(await finishShoppingPicker(page), { ok: true });
+  assert.deepEqual(await finishShoppingPicker(page), { ok: true, method: 'pointer', saveMethod: 'pointer' });
   assert.ok(events.indexOf('picker:hidden') < events.indexOf('save:trial'));
   assert.ok(events.indexOf('done:trial') < events.indexOf('done:click'));
 });
-for (const [failure, stage] of [['done:visible','done-target'], ['done:trial','done-actionability'], ['done:click','done-click'], ['picker:hidden','picker-close']]) {
+for (const [failure, stage] of [['done:visible','done-target'], ['picker:hidden','picker-close']]) {
   test(`${failure} refuses Save and retains diagnosis`, async () => {
     const { page, events } = fixture(failure);
     const result = await finishShoppingPicker(page);
@@ -46,10 +49,30 @@ for (const [failure, stage] of [['done:visible','done-target'], ['done:trial','d
     assert.ok(!result.reason.includes('https://'));
   });
 }
-test('Save blocked is failure, never persistence success', async () => {
-  const { page } = fixture('save:trial');
+test('covered Done falls back to keyboard Enter on the focused button, never force', async () => {
+  const { page, events } = fixture('done:pointer');
   const result = await finishShoppingPicker(page);
-  assert.equal(result.ok, false); assert.equal(result.stage, 'save-actionability');
+  assert.deepEqual(result, { ok: true, method: 'keyboard', saveMethod: 'pointer' });
+  assert.ok(events.indexOf('done:focus') < events.indexOf('key:Enter'));
+  assert.ok(events.indexOf('key:Enter') < events.indexOf('picker:hidden'));
+});
+test('focus not landing on Done after pointer failure refuses Save', async () => {
+  const f = fixture('done:pointer'); const orig = f.page.locator.bind(f.page);
+  f.page.locator = sel => { const l = orig(sel); if (l.name === 'done') l.evaluate = async () => false; return l; };
+  const result = await finishShoppingPicker(f.page);
+  assert.equal(result.ok, false); assert.equal(result.stage, 'done-click');
+  assert.match(result.reason, /did not take focus/); assert.ok(!f.events.includes('key:Enter'));
+});
+test('pointer and focus both failing refuses Save', async () => {
+  const f = fixture('done:pointer'); f.page.keyboard.press = async () => { throw new Error('key failed'); };
+  const result = await finishShoppingPicker(f.page);
+  assert.equal(result.ok, false); assert.equal(result.stage, 'done-click');
+  assert.ok(!f.events.includes('save:focus'));
+});
+test('Save blocked is failure, never persistence success', async () => {
+  const f = fixture('save:pointer'); f.page.keyboard.press = async () => { throw new Error('key failed'); };
+  const result = await finishShoppingPicker(f.page);
+  assert.equal(result.ok, false); assert.equal(result.stage, 'save-click');
 });
 test('serialized cloud program compiles with helper', () => {
   const source = readFileSync(new URL('./tag_cloud.mjs', import.meta.url), 'utf8');
