@@ -80,14 +80,17 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
 }`;
 
 const recovery = process.env.RECOVERY === 'desk-fan' ? [{ id: '0YSvh2FDoZs', cat: 'พัดลมตั้งโต๊ะ', q: 'พัดลมตั้งโต๊ะ', must: ['พัดลมตั้งโต๊ะ'], min: 300, max: 1500 }] : null;
-const todo = recovery || JSON.parse(await api(`/tagtodo?days=${+process.env.DAYS || 3}`)).slice(0, +process.env.LIMIT || 5);
+// LIMIT = จำนวนคลิปที่ปักสำเร็จ (tagged/already) ไม่ใช่จำนวนที่ลอง: คลิปหัวคิวที่หาสินค้าไม่เจอ (no-results) ไม่บล็อกคลิปถัดไป · ลองไม่เกิน MAX_TRY คลิป/รอบ (timeout 20 นาที)
+const LIMIT = +process.env.LIMIT || 5, MAX_TRY = recoveryOr(4);
+function recoveryOr(n) { return process.env.RECOVERY ? 1 : n; }
+const todo = recovery || JSON.parse(await api(`/tagtodo?days=${+process.env.DAYS || 3}`));
 console.log('ต้องปัก', todo.length, 'คลิป');
 if (!todo.length) process.exit(0);   // ไม่มีคลิปรีวิวค้าง = ไม่เปิดเบราว์เซอร์ ไม่แตะบัญชี Google
 
 const saved = process.env.YT_STORAGE_STATE ? JSON.parse(gunzipSync(Buffer.from(process.env.YT_STORAGE_STATE, 'base64')).toString()) : {};   // gzip: cookie ดิบเกินเพดาน secret 48 KB
 if (!saved.state) throw new Error('ไม่มี secret YT_STORAGE_STATE');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
-let fail = 0; const review = [];
+let fail = 0, okCount = 0, tried = 0; const review = [];
 try {
   const page = await (await browser.newContext({ storageState: saved.state, userAgent: saved.ua, locale: 'th-TH', timezoneId: 'Asia/Bangkok', viewport: { width: 1440, height: 900 } })).newPage();
   const run = code => (0, eval)(`(${code})`)(page);
@@ -100,10 +103,13 @@ try {
   }
   if (acct < 0) throw new Error('เข้า Studio ของ BudyStory ไม่ได้ (หน้า ' + new URL(page.url()).hostname + ') — cookie หมดอายุหรือ Google ขอยืนยันตัวตน ต้องส่ง cookie ใหม่');
   for (const c of todo) {
+    if (okCount >= LIMIT || tried >= MAX_TRY) break;
+    tried++;
     let r; try { r = await run(tagOne(c.id, [{ q: c.q, must: c.must, min: c.min, max: c.max ?? undefined }, { q: c.cat, must: c.must, min: c.min, max: c.max ?? undefined }], dry, false)); } catch (e) { r = { status: 'error', msg: String(e.message).slice(0, 2400) }; }
     console.log(c.id, c.cat, 'STATUS=' + r.status, 'STAGE=' + (r.stage || '-'));
     console.log(JSON.stringify(r));   // เต็ม ไม่ตัด: stage/reason/controls/overlays
     if (!dry && ['tagged', 'already'].includes(r.status)) await api(`/tagdone?id=${c.id}&status=${r.status}`);
+    if (['tagged', 'already'].includes(r.status)) okCount++;
     if (r.status === 'needs-review') review.push({ id: c.id, cat: c.cat, existing: r.existing });   // ข้ามไปคลิปถัดไป ไม่ทำให้ run ล้ม
     if (!['tagged', 'already', 'dry', 'no-toolbar', 'needs-review'].includes(r.status)) fail++;
   }

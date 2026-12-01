@@ -102,3 +102,8 @@ test('existing products: matching = already, other = needs-review, run not faile
   assert.match(source, /\['tagged', 'already'\]\.includes\(r\.status\)\) await api/);
   assert.match(source, /'dry', 'no-toolbar', 'needs-review'\]/);
 });
+test('LIMIT counts successes so a no-results head clip never blocks the queue', () => {
+  const source = readFileSync(new URL('./tag_cloud.mjs', import.meta.url), 'utf8');
+  assert.match(source, /okCount >= LIMIT \|\| tried >= MAX_TRY/);
+  assert.doesNotMatch(source, /\.slice\(0, \+process\.env\.LIMIT/);
+});
