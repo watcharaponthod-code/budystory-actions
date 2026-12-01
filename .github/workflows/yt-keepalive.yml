@@ -1,0 +1,34 @@
+name: yt-keepalive
+
+# เปิด YouTube Studio วันละครั้งด้วยเซสชันใน YT_STORAGE_STATE แล้วเขียนคุกกี้ที่ Google หมุนใหม่กลับเข้า secret
+# ต้องมี secret SECRETS_PAT (fine-grained PAT เฉพาะ repo นี้ สิทธิ์ Secrets: Read and write) — ไม่มี = รันได้แต่ไม่เขียนกลับ
+# ไม่พิมพ์ค่าคุกกี้ลง log (repo public) · ไม่ปักสินค้า ไม่เรียก Worker · ฟรี (public repo)
+
+on:
+  schedule:
+    - cron: '23 1 * * *'    # 08:23 ไทย (นาทีคี่ กัน GitHub ทิ้งรอบ)
+    - cron: '41 13 * * *'   # 20:41 ไทย สำรอง
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tag-products
+  cancel-in-progress: false
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh Studio session
+        env:
+          KEEPALIVE: '1'
+          YT_STORAGE_STATE: ${{ secrets.YT_STORAGE_STATE }}
+          SECRETS_PAT: ${{ secrets.SECRETS_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          node scripts/tag_cloud.mjs

@@ -4,6 +4,7 @@
 import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
 import { finishShoppingPicker, confirmShoppingSaved } from './shopping_save.mjs';
+import { refreshStorageSecret } from './state_refresh.mjs';
 
 const W = process.env.WORKER_URL, K = process.env.CF_RUN_KEY, dry = process.env.DRY === 'true', PER_CLIP = 1;
 const CHANNEL = 'UCJ5qIG4kQvvMlN8BR98gjeA';
@@ -83,16 +84,18 @@ const recovery = process.env.RECOVERY === 'desk-fan' ? [{ id: '0YSvh2FDoZs', cat
 // LIMIT = จำนวนคลิปที่ปักสำเร็จ (tagged/already) ไม่ใช่จำนวนที่ลอง: คลิปหัวคิวที่หาสินค้าไม่เจอ (no-results) ไม่บล็อกคลิปถัดไป · ลองไม่เกิน MAX_TRY คลิป/รอบ (timeout 20 นาที)
 const LIMIT = +process.env.LIMIT || 5, MAX_TRY = recoveryOr(4);
 function recoveryOr(n) { return process.env.RECOVERY ? 1 : n; }
-const todo = recovery || JSON.parse(await api(`/tagtodo?days=${+process.env.DAYS || 3}`));
+const KEEPALIVE = process.env.KEEPALIVE === '1';   // ไม่ปักอะไร: เปิด Studio แล้วเขียนเซสชันที่หมุนใหม่กลับเข้า secret (workflow yt-keepalive)
+const todo = KEEPALIVE ? [] : recovery || JSON.parse(await api(`/tagtodo?days=${+process.env.DAYS || 3}`));
 console.log('ต้องปัก', todo.length, 'คลิป');
-if (!todo.length) process.exit(0);   // ไม่มีคลิปรีวิวค้าง = ไม่เปิดเบราว์เซอร์ ไม่แตะบัญชี Google
+if (!todo.length && !KEEPALIVE) process.exit(0);   // ไม่มีคลิปรีวิวค้าง = ไม่เปิดเบราว์เซอร์ ไม่แตะบัญชี Google
 
 const saved = process.env.YT_STORAGE_STATE ? JSON.parse(gunzipSync(Buffer.from(process.env.YT_STORAGE_STATE, 'base64')).toString()) : {};   // gzip: cookie ดิบเกินเพดาน secret 48 KB
 if (!saved.state) throw new Error('ไม่มี secret YT_STORAGE_STATE');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 let fail = 0, okCount = 0, tried = 0; const review = [];
 try {
-  const page = await (await browser.newContext({ storageState: saved.state, userAgent: saved.ua, locale: 'th-TH', timezoneId: 'Asia/Bangkok', viewport: { width: 1440, height: 900 } })).newPage();
+  const context = await browser.newContext({ storageState: saved.state, userAgent: saved.ua, locale: 'th-TH', timezoneId: 'Asia/Bangkok', viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
   const run = code => (0, eval)(`(${code})`)(page);
   // Chrome มีหลายบัญชี: ไล่หา authuser ที่เข้า Studio ของ BudyStory ได้ ไม่เจอ = cookie หมดอายุ/Google ไม่รับเครื่องนี้ → ล้มดังๆ
   let acct = -1;
@@ -113,5 +116,7 @@ try {
     if (r.status === 'needs-review') review.push({ id: c.id, cat: c.cat, existing: r.existing });   // ข้ามไปคลิปถัดไป ไม่ทำให้ run ล้ม
     if (!['tagged', 'already', 'dry', 'no-toolbar', 'needs-review'].includes(r.status)) fail++;
   }
+  // keep-alive: เฉพาะเมื่อเข้า Studio ได้ (acct>=0) จึงเขียนเซสชันกลับ ไม่เอาเซสชันที่หลุดไปทับของดี
+  console.log('keepalive:', await refreshStorageSecret(context, saved.ua).catch(e => 'failed: ' + String(e.message).slice(0, 120)));
 } finally { await browser.close(); if (review.length) console.log('NEEDS-REVIEW (สินค้าเดิมไม่ตรง ไม่ได้แตะ):', JSON.stringify(review)); }
 process.exitCode = fail ? 1 : 0;

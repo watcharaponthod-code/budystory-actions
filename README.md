@@ -61,3 +61,11 @@ channels.list 1 + playlistItems 1 + ต่อคลิป: commentThreads.list 1
 
 แก้ pool ใน `scripts/yt_engage.py` (ตัวแปร `COMMENTS`) — เขียนอีสานให้เข้าธีมตัวละคร
 เลี่ยงคำหยาบระดับแรงในคอมเมนต์ (คอมเมนต์ช่องก็โดนเช็ค advertiser-friendly เหมือนกัน)
+
+
+## Keep-alive ของเซสชัน Studio (ฟรี บน GitHub Actions)
+
+- `yt-keepalive.yml` เปิด Studio วันละ 2 ครั้ง (08:23 / 20:41 ไทย) ด้วย `YT_STORAGE_STATE` แล้วเขียนคุกกี้ที่ Google หมุนใหม่กลับเข้า secret เดิม (`tag_cloud.mjs` ทำแบบเดียวกันหลังทุกรอบปักสินค้า)
+- ต้องมี secret `SECRETS_PAT` = fine-grained PAT เฉพาะ repo นี้ สิทธิ์ **Secrets: Read and write** (GITHUB_TOKEN เขียน secret ไม่ได้) · ไม่มี PAT = ยังรันได้แต่ไม่เขียนกลับ
+- ไม่พิมพ์ค่าคุกกี้ลง log · เขียนกลับเฉพาะเมื่อเข้า Studio ได้ (ไม่เอาเซสชันที่หลุดไปทับของดี)
+- ข้อจำกัด: keep-alive รักษาแค่ "เข้า Studio ได้" ไม่ได้ทำให้ Google ข้าม "ยืนยันว่าเป็นคุณ" ตอนบันทึกสินค้า — ด่านนี้ต้องผู้ใช้ผ่านครั้งหนึ่ง (scripts/export_yt_state.mjs) แล้วดูว่าติดนานแค่ไหน

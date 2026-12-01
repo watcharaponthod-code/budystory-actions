@@ -54,6 +54,7 @@ jobs:
         if: steps.todo.outputs.n != '0'
         env:
           YT_STORAGE_STATE: ${{ secrets.YT_STORAGE_STATE }}
+          SECRETS_PAT: ${{ secrets.SECRETS_PAT }}   # ไม่บังคับ: มี = เขียนเซสชันที่หมุนใหม่กลับเข้า YT_STORAGE_STATE หลังรัน
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.49.1
           node --test scripts/shopping_save.test.mjs

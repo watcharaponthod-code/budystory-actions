@@ -117,3 +117,12 @@ test('choose tolerates +30% above max but keeps must/min', () => {
   assert.equal(choose([r('เคสโทรศัพท์', 700)], ['ชั้นเก็บของ'], 454, 758), undefined);            // ผิดคำ must
   assert.equal(choose([r('ชั้นเก็บของ', 300)], ['ชั้นเก็บของ'], 454, 758), undefined);            // ต่ำกว่า min
 });
+test('keep-alive refresh never runs without PAT and never prints state', async () => {
+  const { refreshStorageSecret } = await import('./state_refresh.mjs');
+  const saved = process.env.SECRETS_PAT; delete process.env.SECRETS_PAT;
+  assert.match(await refreshStorageSecret({ storageState: async () => { throw new Error('must not read state'); } }, 'ua'), /^skipped/);
+  process.env.SECRETS_PAT = 'x'; process.env.GITHUB_REPOSITORY = 'o/r';
+  const none = await refreshStorageSecret({ storageState: async () => ({ cookies: [{ domain: '.google.com', name: 'NID', value: 'SECRETVALUE' }], origins: [] }) }, 'ua');
+  assert.match(none, /not logged in/); assert.ok(!none.includes('SECRETVALUE'));
+  if (saved === undefined) delete process.env.SECRETS_PAT; else process.env.SECRETS_PAT = saved;
+});
