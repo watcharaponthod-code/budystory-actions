@@ -11,7 +11,7 @@ const api = async path => { const r = await fetch(`${W}${path}&key=${K}`); if (!
 
 function choose(results, must, min, max = Infinity) {
   return results.map((r, i) => ({ ...r, i, pct: +(r.text.match(/([0-9.]+) *%/)?.[1] ?? 0), price: +(r.text.match(/฿ *([0-9,.]+)/)?.[1].replace(/,/g, '') ?? 0) }))
-    .filter(r => must.every(m => r.title.toLowerCase().includes(m)) && r.price >= min && r.price <= max).sort((a, b) => b.price * b.pct - a.price * a.pct)[0];
+    .filter(r => must.every(m => r.title.toLowerCase().includes(m)) && r.price >= min && r.price <= (max === Infinity ? Infinity : max * 1.3)).sort((a, b) => b.price * b.pct - a.price * a.pct)[0];
 }
 
 // คำค้นของฮิตรายสัปดาห์เป็นชื่อร้านยาวโดนตัด ('กระเป๋าโท้ตเก็บอาหาร 6 12Lกระเป๋าใส่อาหา') Studio ค้นไม่เจอ → ข้อสองค้นด้วยชื่อสั้น cat คงเงื่อนไขหมวดและช่วงราคาเดิม

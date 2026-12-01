@@ -107,3 +107,13 @@ test('LIMIT counts successes so a no-results head clip never blocks the queue', 
   assert.match(source, /okCount >= LIMIT \|\| tried >= MAX_TRY/);
   assert.doesNotMatch(source, /\.slice\(0, \+process\.env\.LIMIT/);
 });
+test('choose tolerates +30% above max but keeps must/min', () => {
+  const source = readFileSync(new URL('./tag_cloud.mjs', import.meta.url), 'utf8');
+  const fn = source.slice(source.indexOf('function choose('), source.indexOf('// คำค้น'));
+  const choose = vm.runInNewContext('(' + fn.replace(/^function choose/, 'function') + ')');
+  const r = (title, price) => ({ title, text: '฿' + price + '.00 | 10%' });
+  assert.equal(choose([r('ชั้นเก็บของในครัว A', 798)], ['ชั้นเก็บของ'], 454, 758)?.price, 798);   // 798 <= 758*1.3
+  assert.equal(choose([r('ชั้นเก็บของในครัว A', 1000)], ['ชั้นเก็บของ'], 454, 758), undefined);   // เกิน +30%
+  assert.equal(choose([r('เคสโทรศัพท์', 700)], ['ชั้นเก็บของ'], 454, 758), undefined);            // ผิดคำ must
+  assert.equal(choose([r('ชั้นเก็บของ', 300)], ['ชั้นเก็บของ'], 454, 758), undefined);            // ต่ำกว่า min
+});

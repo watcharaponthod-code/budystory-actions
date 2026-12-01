@@ -14,6 +14,7 @@ Automation ปักหมุด + คอมเมนต์ช่อง + **ป�
 - Secrets: `YT_STORAGE_STATE`, `CF_RUN_KEY`, `WORKER_URL`
 - **ถ้า run ล้มด้วย "เข้า Studio ของ BudyStory ไม่ได้"** = cookie หมดอายุหรือ Google ขอยืนยันตัวตน: ส่งออก cookie ใหม่จาก Chrome
   ที่ล็อกอินช่อง (เฉพาะโดเมน google.com / youtube.com) แล้วตั้ง secret ใหม่
+  **คำสั่งเดียว:** `npm i --no-save --no-audit --no-fund playwright@1.49.1 ; node scripts/export_yt_state.mjs` (ผู้ใช้ล็อกอินเอง + ผ่าน "ยืนยันว่าเป็นคุณ" + ลองบันทึกสินค้า 1 ครั้ง แล้วสคริปต์ `gh secret set` และลบไฟล์ชั่วคราว)
 - ความเสี่ยงที่รับไว้: Google เห็นการเข้าใช้จาก IP ดาต้าเซ็นเตอร์ อาจตัด session หรือขอยืนยันตัวตน
 - ห้ามอัป screenshot / trace เป็น artifact: repo นี้ public
 - `choose` + `tagOne` ใน `tag_cloud.mjs` คัดลอกจาก `scripts/tag_products.mjs` ของโปรเจกต์ แก้กฎเลือกสินค้าต้องแก้ทั้งสองที่
