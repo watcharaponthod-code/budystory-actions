@@ -12,6 +12,21 @@ export async function finishShoppingPicker(page) {
       rect: { x:r.x, y:r.y, width:r.width, height:r.height }, display:style.display, visibility:style.visibility,
       covered: !!hit && hit !== e && !e.contains(hit), hit: label(hit) };
   }));
+  const overlays = () => page.evaluate(() => {
+    const shape = e => {
+      const s = getComputedStyle(e), r = e.getBoundingClientRect();
+      return { tag: e.tagName, id: e.id, role: e.getAttribute('role'),
+        opened: e.hasAttribute('opened'), ariaModal: e.getAttribute('aria-modal'),
+        zIndex: s.zIndex, position: s.position, pointerEvents: s.pointerEvents,
+        display: s.display, visibility: s.visibility,
+        rect: { x:r.x, y:r.y, width:r.width, height:r.height } };
+    };
+    // Geometry and structure only: never capture dialog text, input values or URLs.
+    return { active: document.activeElement ? shape(document.activeElement) : null,
+      layers: [...document.querySelectorAll('tp-yt-iron-overlay-backdrop, ytcp-dialog, [role="dialog"], [aria-modal="true"]')]
+        .filter(e => { const r=e.getBoundingClientRect(); return r.width && r.height; })
+        .slice(0, 20).map(e => ({ ...shape(e), parent: e.parentElement ? shape(e.parentElement) : null })) };
+  });
   try {
     // Strict mode refuses ambiguity. :visible excludes retained/hidden dialog copies.
     await done.waitFor({ state: 'visible', timeout: 15000 });
@@ -34,6 +49,6 @@ export async function finishShoppingPicker(page) {
   } catch (e) {
     // Keep only actionability details, never a full page, cookie, trace, or screenshot.
     const lines = String(e.message).split('\n').filter(line => !/https?:\/\//i.test(line));
-    return { ok: false, stage, reason: lines.join('\n').slice(0, 2400), controls: await describe().catch(() => []) };
+    return { ok: false, stage, reason: lines.join('\n').slice(0, 2400), controls: await describe().catch(() => []), overlays: await overlays().catch(() => null) };
   }
 }
