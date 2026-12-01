@@ -29,7 +29,11 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
   await sleep(1500);
   if (${retag} && !${dry}) { await page.evaluate(() => document.querySelector('ytcp-dialog#main-dialog .ytshoppingProductPickerSelectedProductClearAll button')?.click()); await sleep(1500); }   // --retag: ล้างของเดิมก่อน
   const existing = await selected();
-  if (existing.length) return { status: 'needs-review', existing }; // preserve existing tags; no blind replacement
+  if (existing.length) {   // ไม่ลบ/ไม่เขียนทับของเดิม: ชื่อเดิมมีคำ must ครบ = ปักถูกอยู่แล้ว (already) · ไม่ตรง = needs-review ให้คนดู
+    const must = ${JSON.stringify(queries[0]?.must || [])};
+    const match = must.length && existing.some(t => must.every(m => t.toLowerCase().includes(m)));
+    return { status: match ? 'already' : 'needs-review', existing };
+  }
   const products = []; const expected = []; let seen = [];
   for (const P of ${JSON.stringify(queries)}) {
     const q = P.q;
@@ -83,7 +87,7 @@ if (!todo.length) process.exit(0);   // ไม่มีคลิปรีวิ�
 const saved = process.env.YT_STORAGE_STATE ? JSON.parse(gunzipSync(Buffer.from(process.env.YT_STORAGE_STATE, 'base64')).toString()) : {};   // gzip: cookie ดิบเกินเพดาน secret 48 KB
 if (!saved.state) throw new Error('ไม่มี secret YT_STORAGE_STATE');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
-let fail = 0;
+let fail = 0; const review = [];
 try {
   const page = await (await browser.newContext({ storageState: saved.state, userAgent: saved.ua, locale: 'th-TH', timezoneId: 'Asia/Bangkok', viewport: { width: 1440, height: 900 } })).newPage();
   const run = code => (0, eval)(`(${code})`)(page);
@@ -99,8 +103,9 @@ try {
     let r; try { r = await run(tagOne(c.id, [{ q: c.q, must: c.must, min: c.min, max: c.max ?? undefined }, { q: c.cat, must: c.must, min: c.min, max: c.max ?? undefined }], dry, false)); } catch (e) { r = { status: 'error', msg: String(e.message).slice(0, 2400) }; }
     console.log(c.id, c.cat, 'STATUS=' + r.status, 'STAGE=' + (r.stage || '-'));
     console.log(JSON.stringify(r));   // เต็ม ไม่ตัด: stage/reason/controls/overlays
-    if (!dry && r.status === 'tagged') await api(`/tagdone?id=${c.id}&status=${r.status}`);
-    if (!['tagged', 'already', 'dry', 'no-toolbar'].includes(r.status)) fail++;
+    if (!dry && ['tagged', 'already'].includes(r.status)) await api(`/tagdone?id=${c.id}&status=${r.status}`);
+    if (r.status === 'needs-review') review.push({ id: c.id, cat: c.cat, existing: r.existing });   // ข้ามไปคลิปถัดไป ไม่ทำให้ run ล้ม
+    if (!['tagged', 'already', 'dry', 'no-toolbar', 'needs-review'].includes(r.status)) fail++;
   }
-} finally { await browser.close(); }
+} finally { await browser.close(); if (review.length) console.log('NEEDS-REVIEW (สินค้าเดิมไม่ตรง ไม่ได้แตะ):', JSON.stringify(review)); }
 process.exitCode = fail ? 1 : 0;

@@ -96,3 +96,9 @@ test('generated program waits for save confirmation and retries toolbar after re
   assert.match(source, /save-unconfirmed/); assert.match(source, /no-toolbar-after-save/);
   assert.ok(source.indexOf('confirmShoppingSaved.toString()') < source.indexOf('page.reload'));
 });
+test('existing products: matching = already, other = needs-review, run not failed', () => {
+  const source = readFileSync(new URL('./tag_cloud.mjs', import.meta.url), 'utf8');
+  assert.match(source, /match \? 'already' : 'needs-review'/);
+  assert.match(source, /\['tagged', 'already'\]\.includes\(r\.status\)\) await api/);
+  assert.match(source, /'dry', 'no-toolbar', 'needs-review'\]/);
+});
