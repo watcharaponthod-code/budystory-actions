@@ -62,3 +62,23 @@ export async function finishShoppingPicker(page) {
     return { ok: false, stage, reason: lines.join('\n').slice(0, 2400), controls: await describe().catch(() => []), overlays: await overlays().catch(() => null) };
   }
 }
+
+// After Save is clicked, wait for real evidence the save went through before any reload:
+// a saved toast, or the Save button turning disabled again (it is enabled only while changes are pending).
+// Serialized into tagOne, so keep this self-contained. Never returns ok on a timeout.
+export async function confirmShoppingSaved(page) {
+  const probe = () => page.evaluate(() => {
+    const toast = [...document.querySelectorAll('ytcp-toast, tp-yt-paper-toast, #toast-item, [role="alert"]')]
+      .map(e => (e.innerText || '').trim()).filter(Boolean).join(' | ').slice(0, 200);
+    const btn = document.querySelector('ytcp-button#save');
+    const saveGone = !btn || btn.hasAttribute('hidden') || btn.getAttribute('aria-disabled') === 'true' || !!btn.disabled;
+    return { toast, saveGone, toastSaved: /บันทึก(แล้ว|เรียบร้อย)|การเปลี่ยนแปลง.*บันทึก|saved/i.test(toast) };
+  });
+  let last = null;
+  for (let i = 0; i < 40; i++) {
+    last = await probe().catch(() => null);
+    if (last && (last.toastSaved || last.saveGone)) return { ok: true, signal: last.toastSaved ? 'toast' : 'save-disabled', toast: last.toast };
+    await page.waitForTimeout(500);
+  }
+  return { ok: false, reason: 'no saved toast and Save button still pending after 20s', last };
+}

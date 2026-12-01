@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { finishShoppingPicker } from './shopping_save.mjs';
+import { finishShoppingPicker, confirmShoppingSaved } from './shopping_save.mjs';
 
 function fixture(failure) {
   const events = [];
@@ -78,8 +78,21 @@ test('serialized cloud program compiles with helper', () => {
   const source = readFileSync(new URL('./tag_cloud.mjs', import.meta.url), 'utf8');
   const choose = source.slice(source.indexOf('function choose('), source.indexOf('// คำค้น'));
   const tag = source.slice(source.indexOf('const tagOne ='), source.indexOf('const recovery ='));
-  const context = vm.createContext({ PER_CLIP: 1, finishShoppingPicker });
+  const context = vm.createContext({ PER_CLIP: 1, finishShoppingPicker, confirmShoppingSaved });
   vm.runInContext(choose + tag + ';globalThis.generated=tagOne("0YSvh2FDoZs",[{q:"fan",must:["fan"],min:300,max:1500}],false,false)', context);
   new vm.Script('(' + context.generated + ')');
   assert.match(context.generated, /picker-close/);
+});
+
+function savePage(probe) { let n = 0; return { async evaluate() { return probe(n++); }, async waitForTimeout() {} }; }
+test('save confirmed by toast or disabled Save, never by timeout', async () => {
+  assert.deepEqual((await confirmShoppingSaved(savePage(() => ({ toast: 'บันทึกแล้ว', saveGone: false, toastSaved: true })))).signal, 'toast');
+  assert.equal((await confirmShoppingSaved(savePage(n => ({ toast: '', saveGone: n > 3, toastSaved: false })))).signal, 'save-disabled');
+  const bad = await confirmShoppingSaved(savePage(() => ({ toast: '', saveGone: false, toastSaved: false })));
+  assert.equal(bad.ok, false); assert.match(bad.reason, /still pending/);
+});
+test('generated program waits for save confirmation and retries toolbar after reload', () => {
+  const source = readFileSync(new URL('./tag_cloud.mjs', import.meta.url), 'utf8');
+  assert.match(source, /save-unconfirmed/); assert.match(source, /no-toolbar-after-save/);
+  assert.ok(source.indexOf('confirmShoppingSaved.toString()') < source.indexOf('page.reload'));
 });

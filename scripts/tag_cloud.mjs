@@ -3,7 +3,7 @@
 // choose + tagOne คัดลอกจาก scripts/tag_products.mjs ของโปรเจกต์ (ตัวที่เคยรันบนเครื่อง) แก้ที่นั่น = แก้ที่นี่ด้วย
 import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
-import { finishShoppingPicker } from './shopping_save.mjs';
+import { finishShoppingPicker, confirmShoppingSaved } from './shopping_save.mjs';
 
 const W = process.env.WORKER_URL, K = process.env.CF_RUN_KEY, dry = process.env.DRY === 'true', PER_CLIP = 1;
 const CHANNEL = 'UCJ5qIG4kQvvMlN8BR98gjeA';
@@ -56,15 +56,22 @@ const tagOne = (id, queries, dry, retag) => `async (page) => {
   const finish = ${finishShoppingPicker.toString()};
   const transition = await finish(page);
   if (!transition.ok) return { status: 'save-unavailable', products, expected, before, ...transition };
-  await sleep(5000);
-  await page.reload({ timeout: 45000, waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#shopping-toolbar-edit', { state: 'attached', timeout: 30000 });
+  const confirmed = await (${confirmShoppingSaved.toString()})(page);
+  if (!confirmed.ok) return { status: 'save-unconfirmed', products, expected, before, transition, confirmed };   // ไม่ reload ทิ้งการเปลี่ยนแปลงที่ยังไม่ติด
   await sleep(3000);
-  await page.locator('#shopping-toolbar-edit').click();
+  // reload ให้ถูกจังหวะ: ไม่เจอ toolbar = โหลดหน้าใหม่ (สูงสุด 3 รอบ) ห้ามตรวจต่อเมื่อไม่มี toolbar
+  let hasToolbar = false;
+  for (let n = 0; n < 3 && !hasToolbar; n++) {
+    await (n === 0 ? page.reload({ timeout: 45000, waitUntil: 'domcontentloaded' }) : page.goto('https://studio.youtube.com/video/${id}/edit', { timeout: 45000, waitUntil: 'domcontentloaded' })).catch(() => {});
+    hasToolbar = await page.waitForSelector('#shopping-toolbar-edit', { state: 'attached', timeout: 30000 }).then(() => true, () => false);
+  }
+  if (!hasToolbar) return { status: 'no-toolbar-after-save', products, expected, before, transition, confirmed };
+  await sleep(3000);
+  await page.evaluate(() => document.querySelector('#shopping-toolbar-edit').click());
   await page.waitForSelector('ytcp-dialog#main-dialog #search-input', { state: 'attached', timeout: 20000 });
-  await sleep(1500);
-  const persisted = await selected();
-  return { status: expected.every(title => persisted.includes(title)) ? 'tagged' : 'not-saved', products, expected, before, persisted, controls: persisted.length ? undefined : await diagnostics() };
+  let persisted = [];
+  for (let t = 0; t < 10 && !persisted.length; t++) { await sleep(1500); persisted = await selected(); }   // รายการที่ผูกโหลดช้า รอก่อนตัดสินว่า not-saved
+  return { status: expected.every(title => persisted.includes(title)) ? 'tagged' : 'not-saved', products, expected, before, persisted, transition, confirmed, controls: persisted.length ? undefined : await diagnostics() };
 
 }`;
 
@@ -89,8 +96,9 @@ try {
   }
   if (acct < 0) throw new Error('เข้า Studio ของ BudyStory ไม่ได้ (หน้า ' + new URL(page.url()).hostname + ') — cookie หมดอายุหรือ Google ขอยืนยันตัวตน ต้องส่ง cookie ใหม่');
   for (const c of todo) {
-    let r; try { r = await run(tagOne(c.id, [{ q: c.q, must: c.must, min: c.min, max: c.max ?? undefined }, { q: c.cat, must: c.must, min: c.min, max: c.max ?? undefined }], dry, false)); } catch (e) { r = { status: 'error', msg: String(e.message).slice(0, 300) }; }
-    console.log(c.id, c.cat, JSON.stringify(r));
+    let r; try { r = await run(tagOne(c.id, [{ q: c.q, must: c.must, min: c.min, max: c.max ?? undefined }, { q: c.cat, must: c.must, min: c.min, max: c.max ?? undefined }], dry, false)); } catch (e) { r = { status: 'error', msg: String(e.message).slice(0, 2400) }; }
+    console.log(c.id, c.cat, 'STATUS=' + r.status, 'STAGE=' + (r.stage || '-'));
+    console.log(JSON.stringify(r));   // เต็ม ไม่ตัด: stage/reason/controls/overlays
     if (!dry && r.status === 'tagged') await api(`/tagdone?id=${c.id}&status=${r.status}`);
     if (!['tagged', 'already', 'dry', 'no-toolbar'].includes(r.status)) fail++;
   }
