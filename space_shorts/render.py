@@ -1,5 +1,6 @@
 """Scheduled VDstudio Shorts production, on GitHub-hosted runners."""
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,18 +20,6 @@ THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
 DAILY_LIMIT = 10
 TOPIC_MARKER = 'VDstudio Short: '
 SCENE_COUNT = 6
-PREVIEW_TOPIC = 'milky-way-radio-burst'
-PREVIEW = {
-    'title': 'The radio signal that lasted one millisecond',
-    'scenes': [
-        {'asset_id': 'frb-close-flare', 'caption': 'A one-millisecond signal', 'voice': 'One thousandth of a second. That is how long a strange radio flash lasted. This one came from inside our own galaxy.'},
-        {'asset_id': 'frb-wide-storm', 'caption': 'The clues from April 2020', 'voice': 'On April twenty eighth, twenty twenty, radio telescopes caught the flash. At almost the same time, space telescopes saw a sudden burst of X rays.'},
-        {'asset_id': 'frb-swift', 'caption': 'Two clues, one source', 'voice': 'The two signals led back to a tiny, dead star called a magnetar. Before that day, no fast radio burst had been found inside the Milky Way.'},
-        {'asset_id': 'frb-field-lines', 'caption': 'A star crushed to city size', 'voice': 'A magnetar is the crushed core of a dead star. It is about the size of a city and has an extremely strong magnetic field.'},
-        {'asset_id': 'frb-overhead-storm', 'caption': 'A natural source for one burst', 'voice': 'That flare gave scientists direct evidence that magnetars can make fast radio bursts. This NASA animation gives us a close look at what may happen.'},
-        {'asset_id': 'frb-field-emergence', 'caption': 'The rest of the mystery', 'voice': 'We know where that flash came from. But fast radio bursts from other galaxies still leave an open question. Can the same kind of star explain them all?'},
-    ],
-}
 
 
 def request(url, *, data=None, headers=None, limit=4_000_000, timeout=45):
@@ -145,9 +134,17 @@ def caption(line):
     return ' '.join(re.sub(r'[{}\\\r\n]', ' ', line).split())
 
 
-def subtitles(path, heading, text, duration, is_illustration):
+def subtitles(path, heading, text, duration, source_label, opening):
     words = text.split()
-    groups = [words[start:start + 6] for start in range(0, len(words), 6)]
+    groups = []
+    phrase = []
+    for word in words:
+        phrase.append(word)
+        if len(phrase) == 6 or (len(phrase) >= 3 and word.endswith(('.', '?', '!'))):
+            groups.append(phrase)
+            phrase = []
+    if phrase:
+        groups.append(phrase)
     def timestamp(seconds):
         return f'0:{int(seconds // 60):02}:{seconds % 60:05.2f}'
     def event(start, end, style, line):
@@ -159,15 +156,16 @@ PlayResY: 1920
 WrapStyle: 0
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Header,DejaVu Sans,66,&H00EDFAFF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,0,0,1,5,1,8,112,152,240,1
-Style: Source,DejaVu Sans,29,&H00FFFFFF,&H00FFFFFF,&H00140C08,&H50000000,0,0,0,0,100,100,0,0,1,3,0,7,76,152,171,1
-Style: Say,DejaVu Sans,52,&H00FFFFFF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,0,0,1,5,1,2,112,176,391,1
+Style: Hook,DejaVu Sans,88,&H005CB9FF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,-1,0,1,6,2,7,76,156,278,1
+Style: Header,DejaVu Sans,56,&H005CB9FF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,0,0,1,5,1,7,76,148,228,1
+Style: Source,DejaVu Sans,31,&H00FFFFFF,&H00FFFFFF,&H9B130F0E,&H9B130F0E,-1,0,0,0,100,100,1,0,3,8,0,7,76,152,166,1
+Style: Say,DejaVu Sans,58,&H00FFFFFF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,0,0,1,5,1,2,108,176,403,1
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
-    content += event(0, min(duration, 3.2), 'Header', heading)
-    if is_illustration:
-        content += event(0, duration, 'Source', 'NASA visualization')
+    content += event(0, min(duration, 3.6 if opening else 2.7), 'Hook' if opening else 'Header', heading)
+    if source_label:
+        content += event(0, duration, 'Source', source_label)
     offset = 0.0
     for phrases in groups:
         end = offset + duration * len(phrases) / len(words)
@@ -206,20 +204,25 @@ def assemble(directory, plan, assets, music, mode):
         raise RuntimeError('Narration does not fit a one-minute Short at a natural speed')
     footage_lengths = {key: float(probe(asset['path'])['format']['duration']) for key, asset in assets.items()}
     remaining_shots = {key: sum(scene['asset_id'] == key for scene in plan['scenes']) for key in assets}
-    offsets = {key: 0.0 for key in assets}
-    cover = 'scale=1080:1920:force_original_aspect_ratio=increase:force_divisible_by=2,crop=1080:1920'
+    offsets = {key: asset.get('in_point', 0.0) for key, asset in assets.items()}
     for index, (seconds, scene) in enumerate(zip(durations, plan['scenes'])):
         spoken_scene = seconds / speed
         length = spoken_scene + pause
         asset_id = scene['asset_id']
         asset = assets[asset_id]
-        subtitles(directory / f'scene{index}.ass', scene['caption'], scene['voice'], spoken_scene, asset.get('illustration'))
+        source_label = asset['source_label'] or ('NASA visualization' if asset['illustration'] else '')
+        subtitles(directory / f'scene{index}.ass', scene['caption'], scene['voice'], spoken_scene, source_label, index == 0)
         start = offsets[asset_id]
         available = (footage_lengths[asset_id] - start) / remaining_shots[asset_id]
+        if available <= 0:
+            raise ValueError(f'Footage starts after the last frame: {asset_id}')
         footage = min(available, length)
         offsets[asset_id] += footage
         remaining_shots[asset_id] -= 1
         expansion = min(2, length / footage)
+        focus = asset.get('focus_x', 0.5)
+        cover = ('scale=1080:1920:force_original_aspect_ratio=increase:force_divisible_by=2,'
+                 f"crop=1080:1920:x='max(0,min(iw-ow,iw*{focus:.3f}-ow/2))':y=(ih-oh)/2")
         if asset.get('framing') == 'fit':
             frame = ('split[background][original];'
                      f'[background]{cover},gblur=sigma=26,eq=brightness=-0.12[canvas];'
@@ -230,7 +233,7 @@ def assemble(directory, plan, assets, music, mode):
         filters = (f'[0:v]trim=duration={footage:.4f},setpts={expansion:.6f}*(PTS-STARTPTS),'
                    f'{frame},setsar=1,fps=30,tpad=stop_mode=clone:stop_duration={length:.3f},ass=scene{index}.ass[v]')
         print(f'Shot {index + 1}: {asset_id}, {length:.2f}s on screen from {footage:.2f}s of source footage', flush=True)
-        ffmpeg('-ss', f'{start:.4f}', '-i', asset['path'], '-i', f'voice{index}.{extension}',
+        ffmpeg('-threads', 2, '-ss', f'{start:.4f}', '-i', asset['path'], '-i', f'voice{index}.{extension}',
                '-filter_complex_threads', 2, '-filter_complex', filters, '-map', '[v]', '-map', '1:a:0',
                '-af', f'atempo={speed:.5f},apad',
                '-t', f'{length:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 22, '-pix_fmt', 'yuv420p',
@@ -240,16 +243,21 @@ def assemble(directory, plan, assets, music, mode):
     final = directory / 'final.mp4'
     ffmpeg('-f', 'concat', '-safe', 1, '-i', 'parts.txt', '-stream_loop', -1, '-i', music,
            '-filter_complex', f'[0:a]volume=1.0[v];[1:a]volume=-22dB,afade=t=in:d=0.6,afade=t=out:st={target_length - 2:.2f}:d=2[m];'
-                              '[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]',
+                              '[v][m]amix=inputs=2:duration=first:normalize=0,'
+                              'loudnorm=I=-17:TP=-1.5:LRA=11,aresample=48000[a]',
            '-map', '0:v:0', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
            '-movflags', '+faststart', final, cwd=directory)
+    verify_video(final)
+    return final
+
+
+def verify_video(final):
     info = probe(final)
     width_height = [(s['width'], s['height']) for s in info['streams'] if s['codec_type'] == 'video']
     length = float(info['format']['duration'])
     if width_height != [(1080, 1920)] or not 53.8 <= length < 60 or not any(s['codec_type'] == 'audio' for s in info['streams']):
         raise RuntimeError('Final video failed media verification')
     print(f'Render verified: 1080x1920, {length:.2f}s, {final.stat().st_size:,} bytes with audio', flush=True)
-    return final
 
 
 def youtube(route, query, data=None, content_type=None):
@@ -270,7 +278,7 @@ def verified_uploads_playlist():
 def upload(final, topic, title, assets):
     credits = dict.fromkeys(f"{asset['credit']} — {asset['source']}" for asset in assets.values())
     description = '\n'.join([title, '', 'Sources and footage credits', *topic['sources'], *credits, MUSIC,
-                             '', '#shorts #space #astronomy', TOPIC_MARKER + topic['id']])
+                             '', topic.get('hashtags', '#shorts #space #astronomy'), TOPIC_MARKER + topic['id']])
     metadata = {'snippet': {'title': title, 'description': description, 'defaultLanguage': 'en',
                             'defaultAudioLanguage': 'en', 'categoryId': '28'},
                 'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}
@@ -324,9 +332,9 @@ def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Production renders run on GitHub Actions')
     mode = os.environ['SPACE_MODE']
-    if mode not in ('preview', 'reviewed-preview', 'dry-run', 'publish'):
+    if mode not in ('preview', 'reviewed-preview', 'reviewed-publish', 'dry-run', 'publish'):
         raise SystemExit('Unsupported workflow mode')
-    publish = mode == 'publish'
+    publish = mode in ('publish', 'reviewed-publish')
     directory = Path('space-shorts-output').resolve()
     directory.mkdir(exist_ok=True)
     with Media(directory) as media:
@@ -339,8 +347,9 @@ def main():
         if publish and today_count >= DAILY_LIMIT:
             print(f'Daily limit reached: {today_count} VDstudio space Shorts')
             return
-        if mode in ('preview', 'reviewed-preview'):
-            topic, plan = next(item for item in topics if item['id'] == PREVIEW_TOPIC), PREVIEW
+        if mode in ('preview', 'reviewed-preview', 'reviewed-publish'):
+            plan = json.loads((ROOT / 'reviewed_story.json').read_text(encoding='utf-8'))
+            topic = next(item for item in topics if item['id'] == plan['topic_id'])
             validate_plan(plan, topic, reviewed=True)
         else:
             topic = next_topic(topics, used)
@@ -348,8 +357,20 @@ def main():
                 raise RuntimeError('All reviewed astronomy topics were published')
             plan = plan_episode(topic)
         print(f"Topic: {topic['id']}", flush=True)
+        asset_ids = tuple(dict.fromkeys(scene['asset_id'] for scene in plan['scenes']))
+        if mode == 'reviewed-publish':
+            if topic['id'] in used:
+                print('The reviewed story is already published', flush=True)
+                return
+            final = directory / 'final.mp4'
+            if hashlib.sha256(final.read_bytes()).hexdigest() != os.environ.get('SPACE_APPROVED_SHA256'):
+                raise RuntimeError('Video does not match the approved preview')
+            verify_video(final)
+            assets = {asset['id']: asset for asset in topic['assets'] if asset['id'] in asset_ids}
+            upload(final, topic, plan['title'], assets)
+            return
         assets = {}
-        for key in dict.fromkeys(scene['asset_id'] for scene in plan['scenes']):
+        for key in asset_ids:
             assets[key] = media.tool('download_footage', {'asset_id': key})
             print(f'Downloaded reviewed footage {key} through MCP', flush=True)
         final = assemble(directory, plan, assets, music_for(directory), mode)

@@ -7,22 +7,29 @@ from urllib.request import Request, urlopen
 
 CATALOG = Path(__file__).with_name('catalog.json')
 HOSTS = {'assets.science.nasa.gov', 'svs.gsfc.nasa.gov', 'images-assets.nasa.gov'}
+USGS_HOST = 'usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com'
+USGS_PREFIX = '/assets/palladium/production/s3fs-public/media/video/'
 TOOLS = [
-    {'name': 'search_footage', 'description': 'List reviewed astronomy topics and their permitted visual assets',
+    {'name': 'search_footage', 'description': 'List reviewed documentary topics and their permitted visual assets',
      'inputSchema': {'type': 'object', 'properties': {}}},
     {'name': 'download_footage', 'description': 'Download the original file of a reviewed asset by its catalog ID',
      'inputSchema': {'type': 'object', 'properties': {'asset_id': {'type': 'string'}}, 'required': ['asset_id']}},
 ]
 
 
+def approved_origin(url):
+    return url.scheme == 'https' and (url.netloc in HOSTS or (
+        url.netloc == USGS_HOST and url.path.startswith(USGS_PREFIX)))
+
+
 def download(asset, directory):
     url = urlsplit(asset['download'])
-    if url.scheme != 'https' or url.netloc not in HOSTS:
+    if not approved_origin(url):
         raise ValueError('Footage origin is outside the approved source list')
     destination = directory / (asset['id'] + '.mp4')
     with urlopen(Request(url.geturl(), headers={'User-Agent': 'VDstudio-space-shorts/1.0'}), timeout=30) as response:
         target = urlsplit(response.geturl())
-        if target.scheme != 'https' or target.netloc not in HOSTS or response.headers.get_content_type() not in ('video/mp4', 'application/octet-stream'):
+        if not approved_origin(target) or response.headers.get_content_type() not in ('video/mp4', 'application/octet-stream'):
             raise ValueError('Expected a video from an approved source')
         with destination.open('wb') as stream:
             size = 0
@@ -32,7 +39,9 @@ def download(asset, directory):
                     raise ValueError('Footage exceeds 40 MiB')
                 stream.write(chunk)
     return {'path': str(destination), 'credit': asset['credit'], 'source': asset['source'],
-            'framing': asset.get('framing'), 'illustration': asset.get('illustration', False)}
+            'framing': asset.get('framing'), 'illustration': asset.get('illustration', False),
+            'source_label': asset.get('source_label'), 'in_point': asset.get('in_point', 0.0),
+            'focus_x': asset.get('focus_x', 0.5)}
 
 
 def serve(directory):

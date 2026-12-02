@@ -3,10 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Preview tests editing. Reviewed preview uses free GitHub narration. Publish uses Cloudflare.'
+        description: 'Reviewed preview renders the scripted story. Reviewed publish uploads its approved MP4.'
         type: choice
-        options: [preview, reviewed-preview, dry-run, publish]
+        options: [preview, reviewed-preview, reviewed-publish, dry-run, publish]
         default: preview
+      reviewed_run_id:
+        description: 'Run ID of the reviewed-preview to publish'
+        type: string
   schedule:
     - cron: '19 1-10 * * *'
     - cron: '43 11,12,13 * * *'
@@ -19,7 +22,10 @@ concurrency:
 
 jobs:
   render:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview')) || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_SHA256 != ''))) || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -32,6 +38,23 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg
           fi
+      - name: Verify the reviewed source run
+        if: inputs.mode == 'reviewed-publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEWED_RUN_ID: ${{ inputs.reviewed_run_id }}
+        run: |
+          [[ "$REVIEWED_RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REVIEWED_RUN_ID" |
+            jq -e --arg sha "$GITHUB_SHA" '.path == ".github/workflows/vdstudio-shorts.yml" and .head_sha == $sha and .event == "workflow_dispatch" and .conclusion == "success"' >/dev/null
+      - name: Retrieve the rendered preview
+        if: inputs.mode == 'reviewed-publish'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.reviewed_run_id }}
+          name: vdstudio-reviewed-preview
+          path: space-shorts-output
       - name: Prepare the reviewed narration voice
         if: inputs.mode == 'reviewed-preview'
         uses: actions/setup-python@v5
@@ -55,6 +78,7 @@ jobs:
           SPACE_MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
           SPACE_AI_URL: ${{ vars.SPACE_AI_URL }}
           SPACE_AI_KEY: ${{ secrets.SPACE_AI_KEY }}
+          SPACE_APPROVED_SHA256: ${{ vars.SPACE_REVIEWED_SHA256 }}
           WORKER_URL: ${{ secrets.WORKER_URL }}
           CF_RUN_KEY: ${{ secrets.CF_RUN_KEY }}
           MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
@@ -64,7 +88,7 @@ jobs:
         if: inputs.mode == 'reviewed-preview'
         uses: actions/upload-artifact@v4
         with:
-          name: vdstudio-radio-burst-preview
+          name: vdstudio-reviewed-preview
           path: space-shorts-output/final.mp4
           if-no-files-found: error
           compression-level: 0

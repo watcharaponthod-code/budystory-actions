@@ -1,5 +1,83 @@
 [
   {
+    "id": "kilauea-200-meter-lava-fountain",
+    "category": "natural-events",
+    "hashtags": "#shorts #volcano #kilauea",
+    "question": "How did a volcano in Hawaii throw lava 200 meters into the sky?",
+    "sources": [
+      "https://www.usgs.gov/observatories/hvo/news/photo-video-chronology-episode-56-lava-fountaining-summit-kilauea",
+      "https://volcanoes.usgs.gov/hans-public/notice/DOI-USGS-HVO-2026-11-06T18%3A16%3A51%2B00%3A00",
+      "https://www.usgs.gov/observatories/hvo/news/volcano-watch-such-great-heights-measuring-kilaueas-lava-fountains"
+    ],
+    "facts": [
+      "Episode 56 of the Kilauea summit eruption took place November 5, 2026. The north vent fountained for almost six hours and reached about 200 meters or 660 feet.",
+      "Volcanic gases expand as magma rises. Lava built up on and flowed across the crater floor. The pale plume above the vent carried volcanic gas and fine particles.",
+      "Fountaining stopped at 6:01 p.m. local time. The six videos are public-domain USGS webcam timelapses of this same event. Do not present the timelapses as real-time speed."
+    ],
+    "assets": [
+      {
+        "id": "kilauea-v3",
+        "description": "South rim close-up of the bright orange lava fountain.",
+        "source": "https://www.usgs.gov/media/videos/november-5-2026-video-kilauea-summit-episode-56-lava-fountain-v3cam",
+        "download": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/vlc-record-2026-11-09-09h41m44s-V3cam20261105M.avi--converted.mp4",
+        "credit": "USGS Hawaiian Volcano Observatory / V3cam (public domain)",
+        "source_label": "USGS TIMELAPSE  /  V3CAM",
+        "in_point": 6.2,
+        "focus_x": 0.51
+      },
+      {
+        "id": "kilauea-v1",
+        "description": "Early red overflow and spatter seen from the northwest rim.",
+        "source": "https://www.usgs.gov/media/videos/november-5-2026-video-kilauea-summit-episode-56-lava-fountain-v1cam",
+        "download": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/vlc-record-2026-11-09-09h43m57s-V1cam20261105M.avi--converted.mp4",
+        "credit": "USGS Hawaiian Volcano Observatory / V1cam (public domain)",
+        "source_label": "USGS TIMELAPSE  /  V1CAM",
+        "in_point": 0.45,
+        "focus_x": 0.48
+      },
+      {
+        "id": "kilauea-k2",
+        "description": "Wide view of the fountain under a large white volcanic plume.",
+        "source": "https://www.usgs.gov/media/videos/november-5-2026-video-kilauea-summit-episode-56-lava-fountain-k2cam",
+        "download": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/vlc-record-2026-11-09-09h47m08s-K2cam20261105M.avi--converted.mp4",
+        "credit": "USGS Hawaiian Volcano Observatory / K2cam (public domain)",
+        "source_label": "USGS TIMELAPSE  /  K2CAM",
+        "in_point": 8.1,
+        "focus_x": 0.49
+      },
+      {
+        "id": "kilauea-kp",
+        "description": "Distant plume above the caldera, seen from Mauna Loa.",
+        "source": "https://www.usgs.gov/media/videos/november-5-2026-video-kilauea-summit-episode-56-lava-fountain-and-plume-kpcam",
+        "download": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/vlc-record-2026-11-09-09h40m51s-KPcam20261105M.avi--converted.mp4",
+        "credit": "USGS Hawaiian Volcano Observatory / KPcam (public domain)",
+        "source_label": "USGS TIMELAPSE  /  KPCAM",
+        "in_point": 0.12,
+        "focus_x": 0.54
+      },
+      {
+        "id": "kilauea-kw",
+        "description": "Lava flows crossing the crater floor beside the north vent.",
+        "source": "https://www.usgs.gov/media/videos/november-5-2026-video-kilauea-summit-episode-56-lava-fountain-kwcam",
+        "download": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/vlc-record-2026-11-09-09h45m37s-KWcam20261105M.avi--converted.mp4",
+        "credit": "USGS Hawaiian Volcano Observatory / KWcam (public domain)",
+        "source_label": "USGS TIMELAPSE  /  KWCAM",
+        "in_point": 8.1,
+        "focus_x": 0.92
+      },
+      {
+        "id": "kilauea-b1",
+        "description": "The flows continue to glow after the fountain dies down.",
+        "source": "https://www.usgs.gov/media/videos/november-5-2026-video-kilauea-summit-episode-56-lava-fountain-b1cam",
+        "download": "https://usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/video/vlc-record-2026-11-09-09h49m31s-B1cam20261105M.avi--converted.mp4",
+        "credit": "USGS Hawaiian Volcano Observatory / B1cam (public domain)",
+        "source_label": "USGS TIMELAPSE  /  B1CAM",
+        "in_point": 20.4,
+        "focus_x": 0.47
+      }
+    ]
+  },
+  {
     "id": "milky-way-radio-burst",
     "category": "cosmic-mysteries",
     "question": "Where did the radio flash that lasted one millisecond come from?",
