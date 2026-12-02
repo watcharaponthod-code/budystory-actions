@@ -34,6 +34,11 @@ jobs:
           fi
       - name: Prepare the reviewed narration voice
         if: inputs.mode == 'reviewed-preview' || inputs.mode == 'reviewed-publish'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the approved narration model
+        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'reviewed-publish'
         run: |
           python3 -m venv "$RUNNER_TEMP/space-voice"
           "$RUNNER_TEMP/space-voice/bin/python" -m pip install -q kokoro-onnx==0.6.0 soundfile==0.13.1
