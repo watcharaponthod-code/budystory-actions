@@ -45,6 +45,7 @@
       },
       {
         "id": "casper-dumbo-se",
+        "framing": "fit",
         "source": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1907-dumbo1/",
         "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2021/03/ex1907-dumbo1.mp4",
         "credit": "NOAA Ocean Exploration, 2019 Southeastern U.S. Deep-sea Exploration",

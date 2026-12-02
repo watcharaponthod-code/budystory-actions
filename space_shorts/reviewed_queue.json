@@ -8,37 +8,43 @@
         "asset_id": "casper-rov",
         "in_point": 4,
         "caption": "THE GHOST OCTOPUS",
-        "voice": "Look at this little white animal on the rocks. A robot found it near Hawaii, more than four kilometers below the surface."
+        "voice": "Look at this little white animal on the rocks. A robot found it near Hawaii, more than four kilometers below the surface.",
+        "focus_x": 0.67
       },
       {
         "asset_id": "casper-dumbo-arctic",
         "in_point": 10,
         "caption": "LOOK FOR THE FINS",
-        "voice": "Most people notice the pale color first. But the scientists noticed something else. Compare it with this dumbo octopus, filmed on a different dive."
+        "voice": "Most people notice the pale color first. But the scientists noticed something else. Compare it with this dumbo octopus, filmed on a different dive.",
+        "focus_x": 0.575
       },
       {
         "asset_id": "casper-rov",
-        "in_point": 18,
+        "in_point": 13,
         "caption": "NO FINS ON THIS ONE",
-        "voice": "The dumbo has two fins for swimming. The pale one has none. And at the time, that made its location the strangest part."
+        "voice": "The dumbo has two fins for swimming. The pale one has none. And at the time, that made its location the strangest part.",
+        "focus_x": 0.65
       },
       {
         "asset_id": "casper-dumbo-gulf",
         "in_point": 25,
         "caption": "TWO DIFFERENT OCTOPUSES",
-        "voice": "Finned octopuses were already known from very deep water. But scientists had not published a sighting of a finless octopus below four kilometers."
+        "voice": "Finned octopuses were already known from very deep water. But scientists had not published a sighting of a finless octopus below four kilometers.",
+        "focus_x": 0.615
       },
       {
         "asset_id": "casper-dumbo-se",
         "in_point": 30,
         "caption": "THE DEEP SEA HIDES A LOT",
-        "voice": "These animals can look like relatives at first glance. Then a close look at the way they move makes their differences easier to spot."
+        "voice": "These animals can look like relatives at first glance. Then a close look at the way they move makes their differences easier to spot.",
+        "focus_x": 0.53
       },
       {
         "asset_id": "casper-rov",
-        "in_point": 32.5,
+        "in_point": 24.7,
         "caption": "THE NICKNAME CASPER",
-        "voice": "People nicknamed the pale one Casper. A single dive had shown an animal living deeper than the records suggested for octopuses like it."
+        "voice": "People nicknamed the pale one Casper. A single dive had shown an animal living deeper than the records suggested for octopuses like it.",
+        "focus_x": 0.735
       }
     ]
   },
@@ -51,7 +57,8 @@
         "asset_id": "mars-sky-crane",
         "in_point": 172,
         "caption": "A ROVER HANGING BY CABLES",
-        "voice": "Those are cables, and that is a rover hanging from a rocket powered crane. This was how NASA set Perseverance down on Mars."
+        "voice": "Those are cables, and that is a rover hanging from a rocket powered crane. This was how NASA set Perseverance down on Mars.",
+        "focus_x": 0.225
       },
       {
         "asset_id": "mars-parachute",
@@ -75,7 +82,8 @@
         "asset_id": "mars-sky-crane",
         "in_point": 175,
         "caption": "LOWERED ON CABLES",
-        "voice": "The rocket powered platform slowed beside the ground and lowered the rover on cables. The rover was going down with its wheels already out."
+        "voice": "The rocket powered platform slowed beside the ground and lowered the rover on cables. The rover was going down with its wheels already out.",
+        "focus_x": 0.225
       },
       {
         "asset_id": "mars-world-watches",

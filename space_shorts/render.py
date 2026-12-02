@@ -102,6 +102,9 @@ def validate_plan(plan, topic, *, reviewed=False):
         if 'in_point' in scene and (not reviewed or not isinstance(scene['in_point'], (int, float))
                                     or not 0 <= scene['in_point'] <= 600):
             raise ValueError('A shot start must be a reviewed timestamp in seconds')
+        if 'focus_x' in scene and (not reviewed or not isinstance(scene['focus_x'], (int, float))
+                                   or not 0 <= scene['focus_x'] <= 1):
+            raise ValueError('A shot focus must be a reviewed fraction of the frame width')
         voices.append(scene['voice'])
     if not reviewed and sum(len(voice) for voice in voices) > 610:
         raise ValueError('Narration exceeds the daily TTS budget')
@@ -233,7 +236,7 @@ def assemble(directory, plan, assets, music, mode):
         offsets[asset_id] = start + footage
         remaining_shots[asset_id] -= 1
         expansion = min(2, length / footage)
-        focus = asset.get('focus_x', 0.5)
+        focus = scene.get('focus_x', asset.get('focus_x', 0.5))
         cover = ('scale=1080:1920:force_original_aspect_ratio=increase:force_divisible_by=2,'
                  f"crop=1080:1920:x='max(0,min(iw-ow,iw*{focus:.3f}-ow/2))':y=(ih-oh)/2")
         if asset.get('framing') == 'fit':
