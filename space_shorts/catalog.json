@@ -29,7 +29,7 @@
         "id": "casper-dumbo-arctic",
         "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-arctic-dumbo/",
         "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2018/05/dumbo_octopus_1280x720.mp4",
-        "credit": "NOAA Ocean Exploration, The Hidden Ocean 2016: Chukchi Borderlands",
+        "credit": "The Hidden Ocean 2016: Chukchi Borderlands, Oceaneering-DSSI",
         "description": "A finned Arctic dumbo octopus swimming in open water.",
         "source_label": "NOAA OCEAN EXPLORATION",
         "focus_x": 0.5
@@ -38,7 +38,7 @@
         "id": "casper-dumbo-gulf",
         "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1903-logs-june28-media-ex1402-dumbo/",
         "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2025/04/ex1402-dumbo-640x360-2.mp4",
-        "credit": "NOAA Ocean Exploration, 2014 Gulf of Mexico Expedition",
+        "credit": "NOAA Ocean Exploration",
         "description": "A finned octopod on a rocky slope, shown for comparison.",
         "source_label": "NOAA OCEAN EXPLORATION",
         "focus_x": 0.5
