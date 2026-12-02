@@ -120,8 +120,15 @@ def music_for(directory):
     if parsed.scheme != 'https' or not parsed.netloc.endswith('.workers.dev'):
         raise ValueError('Music worker URL must be an existing workers.dev endpoint')
     path = directory / 'bg.mp3'
-    path.write_bytes(request(url + '/asset?' + urlencode({'k': 'bg.mp3', 'key': os.environ['CF_RUN_KEY']}),
-                             limit=28_000_000))
+    # Use the same client and access path as the longform workflow.
+    download = url + '/asset?' + urlencode({'k': 'bg.mp3', 'key': os.environ['CF_RUN_KEY']})
+    result = subprocess.run(['curl', '-fsS', '--retry', '2', '--retry-all-errors', '--retry-delay', '3',
+                             '--max-time', '40', '--max-filesize', '28000000', download, '-o', str(path)],
+                            capture_output=True, timeout=130)
+    if result.returncode:
+        error = re.search(rb'error: (\d{3})', result.stderr)
+        status = f'HTTP {error[1].decode()}' if error else f'curl exit {result.returncode}'
+        raise RuntimeError(f'Could not retrieve the longform score ({status})')
     audio = probe(path)
     print(f"Longform score retrieved and validated ({float(audio['format']['duration']):.1f} seconds)", flush=True)
     return path
