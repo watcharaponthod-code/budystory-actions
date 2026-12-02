@@ -1,0 +1,174 @@
+[
+  {
+    "topic_id": "casper-octopus-four-km",
+    "available_from": "2026-12-03",
+    "title": "The Ghost Octopus Found Four Kilometers Down",
+    "scenes": [
+      {
+        "asset_id": "casper-rov",
+        "in_point": 4,
+        "caption": "THE GHOST OCTOPUS",
+        "voice": "Look at this little white animal on the rocks. A robot found it near Hawaii, more than four kilometers below the surface."
+      },
+      {
+        "asset_id": "casper-dumbo-arctic",
+        "in_point": 10,
+        "caption": "LOOK FOR THE FINS",
+        "voice": "Most people notice the pale color first. But the scientists noticed something else. Compare it with this dumbo octopus, filmed on a different dive."
+      },
+      {
+        "asset_id": "casper-rov",
+        "in_point": 18,
+        "caption": "NO FINS ON THIS ONE",
+        "voice": "The dumbo has two fins for swimming. The pale one has none. And at the time, that made its location the strangest part."
+      },
+      {
+        "asset_id": "casper-dumbo-gulf",
+        "in_point": 25,
+        "caption": "TWO DIFFERENT OCTOPUSES",
+        "voice": "Finned octopuses were already known from very deep water. But scientists had not published a sighting of a finless octopus below four kilometers."
+      },
+      {
+        "asset_id": "casper-dumbo-se",
+        "in_point": 30,
+        "caption": "THE DEEP SEA HIDES A LOT",
+        "voice": "These animals can look like relatives at first glance. Then a close look at the way they move makes their differences easier to spot."
+      },
+      {
+        "asset_id": "casper-rov",
+        "in_point": 32.5,
+        "caption": "THE NICKNAME CASPER",
+        "voice": "People nicknamed the pale one Casper. A single dive had shown an animal living deeper than the records suggested for octopuses like it."
+      }
+    ]
+  },
+  {
+    "topic_id": "perseverance-sky-crane",
+    "available_from": "2026-12-04",
+    "title": "How NASA Landed a Rover With a Flying Crane",
+    "scenes": [
+      {
+        "asset_id": "mars-sky-crane",
+        "in_point": 172,
+        "caption": "A ROVER HANGING BY CABLES",
+        "voice": "Those are cables, and that is a rover hanging from a rocket powered crane. This was how NASA set Perseverance down on Mars."
+      },
+      {
+        "asset_id": "mars-parachute",
+        "in_point": 1,
+        "caption": "FIRST, THE PARACHUTE",
+        "voice": "The first big job was slowing down. A parachute opened above the spacecraft. Cameras on the spacecraft caught the whole thing from underneath."
+      },
+      {
+        "asset_id": "mars-sky-crane",
+        "in_point": 35,
+        "caption": "A CLEAR VIEW OF THE GROUND",
+        "voice": "Then the heat shield dropped away. The rover could finally see the ground below, while the descent system looked for a safe place to land."
+      },
+      {
+        "asset_id": "mars-world-watches",
+        "in_point": 36,
+        "caption": "THE TEAM COULD ONLY WAIT",
+        "voice": "Here on Earth, the mission team watched for a signal. The rover had to do this on its own, far too far away to steer live."
+      },
+      {
+        "asset_id": "mars-sky-crane",
+        "in_point": 175,
+        "caption": "LOWERED ON CABLES",
+        "voice": "The rocket powered platform slowed beside the ground and lowered the rover on cables. The rover was going down with its wheels already out."
+      },
+      {
+        "asset_id": "mars-world-watches",
+        "in_point": 67,
+        "caption": "TOUCHDOWN",
+        "voice": "When the wheels were on the ground, the cables were cut. The platform flew away. The rover stayed behind, ready to explore Mars."
+      }
+    ]
+  },
+  {
+    "topic_id": "bigfin-squid-cables",
+    "available_from": "2026-12-05",
+    "title": "The Squid That Looked Like a Coil of Cables",
+    "scenes": [
+      {
+        "asset_id": "bigfin-original",
+        "in_point": 41,
+        "caption": "THOSE THREADS ARE ALIVE",
+        "voice": "That strange shape is a squid. In twenty twenty one, a camera caught it more than two kilometers down, off the coast of Florida."
+      },
+      {
+        "asset_id": "bigfin-rov-context",
+        "in_point": 3,
+        "caption": "CAMERA ON A RESEARCH VEHICLE",
+        "voice": "Scientists get a look at this world with cameras on remotely operated vehicles. This is a separate team preparing one for a deep ocean dive."
+      },
+      {
+        "asset_id": "bigfin-original",
+        "in_point": 18,
+        "caption": "LOOK AT THE BENDS",
+        "voice": "The threads belong to the squid. The limbs hang at sharp angles, then trail away into the darkness. Those bends make this animal easy to recognize."
+      },
+      {
+        "asset_id": "bigfin-glass-compare",
+        "in_point": 16,
+        "caption": "A GLASS SQUID FOR COMPARISON",
+        "voice": "Here is a different squid from Alaska for comparison. You can see its eyes and its compact body. The bigfin looks nothing like this silhouette."
+      },
+      {
+        "asset_id": "bigfin-original",
+        "in_point": 52,
+        "caption": "A RARE SIGHTING",
+        "voice": "Bring back the bigfin. Look at the tiny body and then follow the long lines downward. The adult animal is rarely seen on these dives."
+      },
+      {
+        "asset_id": "bigfin-glass-compare",
+        "in_point": 35,
+        "caption": "THE NEXT DIVE COULD FIND MORE",
+        "voice": "Much of the deep ocean is hard to reach. That is why keeping a camera on as a robot moves through the water matters so much."
+      }
+    ]
+  },
+  {
+    "topic_id": "glass-sponges-seafloor-forest",
+    "available_from": "2026-12-06",
+    "title": "A Forest Made of Animals on the Ocean Floor",
+    "scenes": [
+      {
+        "asset_id": "glass-forest",
+        "in_point": 21,
+        "caption": "THIS FOREST IS MADE OF ANIMALS",
+        "voice": "The stalks in this deep ocean forest are animals. A NOAA robot found them growing on a seamount in the middle of the Pacific."
+      },
+      {
+        "asset_id": "glass-water",
+        "in_point": 17,
+        "caption": "WHAT THE CURRENT CARRIES",
+        "voice": "There are tiny particles in the water above the sea floor. Sponges are filter feeders. The current helps bring that water past them."
+      },
+      {
+        "asset_id": "glass-forest",
+        "in_point": 34,
+        "caption": "LOOK WHICH WAY THEY LEAN",
+        "voice": "Look closely at the colony in this dive. Many of the sponges face the same way. The team saw them lined up with the current."
+      },
+      {
+        "asset_id": "glass-tall",
+        "in_point": 35,
+        "caption": "A TWO METER SPONGE",
+        "voice": "On another expedition near American Samoa, a robot found a single glass sponge about two meters tall. This time you can see the stalk up close."
+      },
+      {
+        "asset_id": "glass-forest",
+        "in_point": 53,
+        "caption": "SKELETONS MADE WITH SILICA",
+        "voice": "Glass sponges get their name from the silica in their skeletons. At this scale, the robot can show you shapes that look almost like flowers."
+      },
+      {
+        "asset_id": "glass-tall",
+        "in_point": 78,
+        "caption": "A FOREST THAT FILTERS WATER",
+        "voice": "From a distance, it looks like an underwater garden. Up close, these are animals holding their place in the current and filtering the water around them."
+      }
+    ]
+  }
+]

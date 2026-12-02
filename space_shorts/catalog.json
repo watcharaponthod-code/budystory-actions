@@ -1,5 +1,198 @@
 [
   {
+    "id": "casper-octopus-four-km",
+    "category": "ocean-discoveries",
+    "hashtags": "#shorts #deepsea #octopus",
+    "question": "Why did a ghostlike octopus surprise a dive team near Hawaii?",
+    "facts": [
+      "In 2016 an ROV found a pale, finless octopod on the seafloor deeper than 4,000 meters near Hawaii. It was nicknamed Casper.",
+      "The scientists noted there were no published reports of finless octopods deeper than 4,000 meters at the time. Dumbo octopuses have fins.",
+      "Distinguish the separate dumbo octopus footage from the original Casper sighting."
+    ],
+    "sources": [
+      "https://oceanexplorer.noaa.gov/multimedia/video-playlist-best-casper/",
+      "https://oceanexplorer.noaa.gov/multimedia/video-playlist-arctic-dumbo/",
+      "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1903-logs-june28-media-ex1402-dumbo/",
+      "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1907-dumbo1/"
+    ],
+    "assets": [
+      {
+        "id": "casper-rov",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-best-casper/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2025/04/EX1603_DIVE01_20160227_640x360.mp4",
+        "credit": "NOAA Ocean Exploration, 2016 Hohonu Moana",
+        "description": "Real footage of the pale octopod nicknamed Casper resting on the seafloor.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      },
+      {
+        "id": "casper-dumbo-arctic",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-arctic-dumbo/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2018/05/dumbo_octopus_1280x720.mp4",
+        "credit": "NOAA Ocean Exploration, The Hidden Ocean 2016: Chukchi Borderlands",
+        "description": "A finned Arctic dumbo octopus swimming in open water.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      },
+      {
+        "id": "casper-dumbo-gulf",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1903-logs-june28-media-ex1402-dumbo/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2025/04/ex1402-dumbo-640x360-2.mp4",
+        "credit": "NOAA Ocean Exploration, 2014 Gulf of Mexico Expedition",
+        "description": "A finned octopod on a rocky slope, shown for comparison.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      },
+      {
+        "id": "casper-dumbo-se",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1907-dumbo1/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2021/03/ex1907-dumbo1.mp4",
+        "credit": "NOAA Ocean Exploration, 2019 Southeastern U.S. Deep-sea Exploration",
+        "description": "A brown dumbo octopus on the bottom, in a separate NOAA dive.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      }
+    ]
+  },
+  {
+    "id": "perseverance-sky-crane",
+    "category": "missions-and-instruments",
+    "hashtags": "#shorts #mars #nasa",
+    "question": "How did NASA lower a car-sized rover to Mars without a landing platform?",
+    "facts": [
+      "NASA landed Perseverance in February 2021. The parachute slowed the vehicle, and the heat shield fell away, giving the vehicle a view of the ground.",
+      "The rocket-powered descent stage lowered Perseverance on cables. When the rover was safely on its wheels the cables were cut and the descent stage flew away.",
+      "The vehicle had to land autonomously. Use real camera views and label Mission Control on Earth."
+    ],
+    "sources": [
+      "https://science.nasa.gov/resource/perseverance-rovers-descent-and-touchdown-on-mars-onboard-camera-views/",
+      "https://www.jpl.nasa.gov/videos/perseverance-rover-lands-on-mars-as-the-world-watches/",
+      "https://www.jpl.nasa.gov/news/nasas-mars-perseverance-rover-provides-front-row-seat-to-landing-first-audio-recording-of-red-planet/"
+    ],
+    "assets": [
+      {
+        "id": "mars-sky-crane",
+        "source": "https://science.nasa.gov/resource/perseverance-rovers-descent-and-touchdown-on-mars-onboard-camera-views/",
+        "download": "https://images-assets.nasa.gov/video/JPL-20210222-M2020f-0001-Perseverance%20Rover%E2%80%99s%20Descent%20and%20Touchdown%20on%20Mars/JPL-20210222-M2020f-0001-Perseverance%20Rover%E2%80%99s%20Descent%20and%20Touchdown%20on%20Mars~small.mp4",
+        "description": "Actual views from cameras aboard the vehicle during descent and landing.",
+        "credit": "NASA/JPL-Caltech",
+        "source_label": "NASA/JPL-CALTECH",
+        "focus_x": 0.5
+      },
+      {
+        "id": "mars-parachute",
+        "source": "https://science.nasa.gov/resource/perseverance-rovers-descent-and-touchdown-on-mars-onboard-camera-views/",
+        "download": "https://assets.science.nasa.gov/content/dam/science/psd/mars/downloadable_items/4/5/45732_nasa_perseverance_parachute_deployment.mp4",
+        "description": "The parachute opening on a real upward-facing camera.",
+        "credit": "NASA/JPL-Caltech",
+        "source_label": "NASA/JPL-CALTECH",
+        "focus_x": 0.5
+      },
+      {
+        "id": "mars-world-watches",
+        "source": "https://www.jpl.nasa.gov/videos/perseverance-rover-lands-on-mars-as-the-world-watches/",
+        "download": "https://images-assets.nasa.gov/video/JPL-20210305-M2020f-0001Perseverance%20Lands%20on%20Mars%20UHD%20Master/JPL-20210305-M2020f-0001Perseverance%20Lands%20on%20Mars%20UHD%20Master~medium.mp4",
+        "description": "Actual parachute shot and contemporaneous Mission Control footage. Parts of the master are animation and are excluded.",
+        "credit": "NASA/JPL-Caltech",
+        "source_label": "NASA/JPL-CALTECH",
+        "focus_x": 0.5
+      }
+    ]
+  },
+  {
+    "id": "bigfin-squid-cables",
+    "category": "ocean-discoveries",
+    "hashtags": "#shorts #deepsea #squid",
+    "question": "What was the strange bundle of threads that NOAA filmed 2.4 kilometers down?",
+    "facts": [
+      "In 2021 NOAA filmed a bigfin squid around 2,385 meters deep off the West Florida Escarpment.",
+      "The arms and tentacles can bend at elbow-like angles and trail long thin filaments. NOAA noted adult sightings are unusual.",
+      "Do not present footage from the separate Alaska expedition as the day the bigfin squid was filmed."
+    ],
+    "sources": [
+      "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2107-bigfinsquid/",
+      "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2304-glass-squid/",
+      "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-seascape-alaska-ex2304-gallery-media-dive01-unexplored-planet/"
+    ],
+    "assets": [
+      {
+        "id": "bigfin-original",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2107-bigfinsquid/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2021/11/dive10-bigfin-squid-640x360-1.mp4",
+        "credit": "NOAA Ocean Exploration, Windows to the Deep 2021",
+        "description": "Bigfin squid and its long threadlike limbs, observed at 2,385 meters.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5,
+        "framing": "fit"
+      },
+      {
+        "id": "bigfin-glass-compare",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2304-glass-squid/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2023/07/dive01-glass-squid-1280x720-1.mp4",
+        "credit": "NOAA Ocean Exploration, Seascape Alaska",
+        "description": "A glass squid in the water column, a different animal shown for comparison.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      },
+      {
+        "id": "bigfin-rov-context",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-seascape-alaska-ex2304-gallery-media-dive01-unexplored-planet/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2023/07/dive01-unexplored-planet-640x360-1.mp4",
+        "credit": "NOAA Ocean Exploration, Seascape Alaska",
+        "description": "A research vehicle being prepared aboard a ship during another expedition.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5,
+        "framing": "fit"
+      }
+    ]
+  },
+  {
+    "id": "glass-sponges-seafloor-forest",
+    "category": "ocean-ecosystems",
+    "hashtags": "#shorts #deepsea #ocean",
+    "question": "Why did the remotely operated vehicle find a forest of glass sponges?",
+    "facts": [
+      "NOAA saw glass sponges aligned with the water current on Ridge Seamount in 2017.",
+      "Sponges are animals that filter particles from water. Glass sponges have silica-based skeletons.",
+      "In a separate American Samoa dive in 2026 NOAA filmed a glass sponge about two meters high."
+    ],
+    "sources": [
+      "https://oceanexplorer.noaa.gov/multimedia/video-playlist-forestoftheweird/",
+      "https://oceanexplorer.noaa.gov/multimedia/large-deep-sea-glass-sponge/",
+      "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-seascape-alaska-ex2304-gallery-media-dive01-unexplored-planet/"
+    ],
+    "assets": [
+      {
+        "id": "glass-forest",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-forestoftheweird/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2018/05/forest-1280x720-1.mp4",
+        "credit": "NOAA Ocean Exploration, 2017 Laulima O Ka Moana",
+        "description": "A rocky seamount with many upright glass sponges, most facing the same direction.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      },
+      {
+        "id": "glass-tall",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/large-deep-sea-glass-sponge/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2026/10/ex2606-dive07-sponge-640x360-1.mp4",
+        "credit": "NOAA Ocean Exploration, 2026 American Samoa ROV + Mapping Exploration",
+        "description": "A two-meter glass sponge from a separate dive in American Samoa.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5
+      },
+      {
+        "id": "glass-water",
+        "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-seascape-alaska-ex2304-gallery-media-dive01-unexplored-planet/",
+        "download": "https://oceanexplorer.noaa.gov/wp-content/uploads/2023/07/dive01-unexplored-planet-640x360-1.mp4",
+        "credit": "NOAA Ocean Exploration, Seascape Alaska",
+        "description": "Open-water animals from a separate NOAA expedition, used as context.",
+        "source_label": "NOAA OCEAN EXPLORATION",
+        "focus_x": 0.5,
+        "framing": "fit"
+      }
+    ]
+  },
+  {
     "id": "kilauea-200-meter-lava-fountain",
     "category": "natural-events",
     "hashtags": "#shorts #volcano #kilauea",

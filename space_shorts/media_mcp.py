@@ -7,8 +7,10 @@ from urllib.request import Request, urlopen
 
 CATALOG = Path(__file__).with_name('catalog.json')
 HOSTS = {'assets.science.nasa.gov', 'svs.gsfc.nasa.gov', 'images-assets.nasa.gov'}
-USGS_HOST = 'usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com'
-USGS_PREFIX = '/assets/palladium/production/s3fs-public/media/video/'
+PUBLIC_VIDEO_PATHS = {
+    'usgs-ocapsv2-public-input-media.s3.us-west-2.amazonaws.com': '/assets/palladium/production/s3fs-public/media/video/',
+    'oceanexplorer.noaa.gov': '/wp-content/uploads/',
+}
 TOOLS = [
     {'name': 'search_footage', 'description': 'List reviewed documentary topics and their permitted visual assets',
      'inputSchema': {'type': 'object', 'properties': {}}},
@@ -18,8 +20,8 @@ TOOLS = [
 
 
 def approved_origin(url):
-    return url.scheme == 'https' and (url.netloc in HOSTS or (
-        url.netloc == USGS_HOST and url.path.startswith(USGS_PREFIX)))
+    path = PUBLIC_VIDEO_PATHS.get(url.netloc)
+    return url.scheme == 'https' and (url.netloc in HOSTS or (path is not None and url.path.startswith(path)))
 
 
 def download(asset, directory):

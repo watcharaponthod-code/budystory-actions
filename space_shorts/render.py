@@ -20,6 +20,7 @@ THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
 DAILY_LIMIT = 10
 TOPIC_MARKER = 'VDstudio Short: '
 SCENE_COUNT = 6
+REVIEWED_MODES = {'reviewed-preview', 'queue-preview', 'queue-publish'}
 
 
 def request(url, *, data=None, headers=None, limit=4_000_000, timeout=45):
@@ -96,6 +97,11 @@ def validate_plan(plan, topic, *, reviewed=False):
             raise ValueError('The plan contains an unknown asset or a caption outside the screen budget')
         if not scene['voice'].isascii() or not 12 <= len(scene['voice'].split()) <= 32:
             raise ValueError('Narration must be English and fit its scene')
+        if 'speech' in scene and (not reviewed or not 45 <= len(scene['speech']) <= 270 or not scene['speech'].isascii()):
+            raise ValueError('A pronunciation guide must be reviewed English text')
+        if 'in_point' in scene and (not reviewed or not isinstance(scene['in_point'], (int, float))
+                                    or not 0 <= scene['in_point'] <= 600):
+            raise ValueError('A shot start must be a reviewed timestamp in seconds')
         voices.append(scene['voice'])
     if not reviewed and sum(len(voice) for voice in voices) > 610:
         raise ValueError('Narration exceeds the daily TTS budget')
@@ -176,7 +182,7 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 
 def assemble(directory, plan, assets, music, mode):
     durations = []
-    reviewed = mode == 'reviewed-preview'
+    reviewed = mode in REVIEWED_MODES
     extension = 'wav' if reviewed else 'mp3'
     if reviewed:
         import soundfile
@@ -188,7 +194,8 @@ def assemble(directory, plan, assets, music, mode):
         if mode == 'preview':
             ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 9.8, voice, cwd=directory)
         elif reviewed:
-            samples, sample_rate = narrator.create(scene['voice'], voice='af_heart', speed=0.90, lang='en-us')
+            narration = scene.get('speech', scene['voice'])
+            samples, sample_rate = narrator.create(narration, voice='af_heart', speed=0.90, lang='en-us')
             if not samples.size or abs(samples).max() < 0.02:
                 raise RuntimeError('The reviewed narration is silent')
             soundfile.write(voice, samples, sample_rate, subtype='PCM_16')
@@ -196,11 +203,16 @@ def assemble(directory, plan, assets, music, mode):
             voice.write_bytes(cloudflare('/voice', {'text': scene['voice']}))
         durations.append(float(probe(voice)['format']['duration']))
     spoken_length = sum(durations)
-    target_length = min(59.3, max(54.0, spoken_length / 0.78))
-    pause = min(0.35, max(0, (target_length - spoken_length) / len(durations)))
-    speed = spoken_length / (target_length - pause * len(durations))
+    if reviewed:
+        target_length = min(59.3, spoken_length / 0.94 + 0.9 * SCENE_COUNT)
+        speed = max(0.94, spoken_length / (target_length - 0.4 * SCENE_COUNT))
+        pause = (target_length - spoken_length / speed) / SCENE_COUNT
+    else:
+        target_length = min(59.3, max(54.0, spoken_length / 0.78))
+        pause = min(0.35, max(0, (target_length - spoken_length) / len(durations)))
+        speed = spoken_length / (target_length - pause * len(durations))
     print(f'Narration duration: {spoken_length:.2f}s before tempo adjustment ({mode})', flush=True)
-    if not 0.76 <= speed <= 1.24 or min(durations) < 3:
+    if target_length < 54 or speed > (1.12 if reviewed else 1.24) or speed < 0.76 or min(durations) < 3:
         raise RuntimeError('Narration does not fit a one-minute Short at a natural speed')
     footage_lengths = {key: float(probe(asset['path'])['format']['duration']) for key, asset in assets.items()}
     remaining_shots = {key: sum(scene['asset_id'] == key for scene in plan['scenes']) for key in assets}
@@ -212,12 +224,13 @@ def assemble(directory, plan, assets, music, mode):
         asset = assets[asset_id]
         source_label = asset['source_label'] or ('NASA visualization' if asset['illustration'] else '')
         subtitles(directory / f'scene{index}.ass', scene['caption'], scene['voice'], spoken_scene, source_label, index == 0)
-        start = offsets[asset_id]
-        available = (footage_lengths[asset_id] - start) / remaining_shots[asset_id]
+        start = scene.get('in_point', offsets[asset_id])
+        reserved_shots = 1 if 'in_point' in scene else remaining_shots[asset_id]
+        available = (footage_lengths[asset_id] - start) / reserved_shots
         if available <= 0:
             raise ValueError(f'Footage starts after the last frame: {asset_id}')
         footage = min(available, length)
-        offsets[asset_id] += footage
+        offsets[asset_id] = start + footage
         remaining_shots[asset_id] -= 1
         expansion = min(2, length / footage)
         focus = asset.get('focus_x', 0.5)
@@ -328,22 +341,41 @@ def next_topic(topics, used):
                key=lambda topic: last_publication.get(topic['category'], oldest), default=None)
 
 
+def next_reviewed_story(topics, used, today):
+    catalog = {topic['id']: topic for topic in topics}
+    plans = json.loads((ROOT / 'reviewed_queue.json').read_text(encoding='utf-8'))
+    for plan in plans:
+        if plan['topic_id'] not in used and dt.date.fromisoformat(plan['available_from']) <= today:
+            topic = catalog[plan['topic_id']]
+            validate_plan(plan, topic, reviewed=True)
+            return topic, plan
+    return None
+
+
 def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Production renders run on GitHub Actions')
     mode = os.environ['SPACE_MODE']
-    if mode not in ('preview', 'reviewed-preview', 'reviewed-publish', 'dry-run', 'publish'):
+    if mode not in ('preview', 'reviewed-preview', 'reviewed-publish',
+                    'queue-preview', 'queue-publish', 'queue-check', 'dry-run', 'publish'):
         raise SystemExit('Unsupported workflow mode')
-    publish = mode in ('publish', 'reviewed-publish')
+    publish = mode in ('publish', 'reviewed-publish', 'queue-publish')
     directory = Path('space-shorts-output').resolve()
     directory.mkdir(exist_ok=True)
     with Media(directory) as media:
         topics = media.tool('search_footage')
         used, today_count = {}, 0
-        if publish or mode == 'dry-run':
+        today = dt.datetime.now(THAI_ZONE).date()
+        if publish or mode in ('dry-run', 'queue-preview', 'queue-check'):
             playlist = verified_uploads_playlist()
             print('Maton authorization resolves to VDstudio', flush=True)
-            used, today_count = published_shorts(playlist, dt.datetime.now(THAI_ZONE).date())
+            used, today_count = published_shorts(playlist, today)
+        if mode == 'queue-check':
+            due = today_count < DAILY_LIMIT and next_reviewed_story(topics, used, today) is not None
+            with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as stream:
+                stream.write(f"ready={'true' if due else 'false'}\n")
+            print('A story is due' if due else 'No new story is due today', flush=True)
+            return
         if publish and today_count >= DAILY_LIMIT:
             print(f'Daily limit reached: {today_count} VDstudio space Shorts')
             return
@@ -351,6 +383,14 @@ def main():
             plan = json.loads((ROOT / 'reviewed_story.json').read_text(encoding='utf-8'))
             topic = next(item for item in topics if item['id'] == plan['topic_id'])
             validate_plan(plan, topic, reviewed=True)
+        elif mode in ('queue-preview', 'queue-publish'):
+            queued = next_reviewed_story(topics, used, dt.date.max if mode == 'queue-preview' else today)
+            if queued is None:
+                if mode == 'queue-preview':
+                    raise RuntimeError('No unpublished reviewed story is queued')
+                print('No approved story is due today', flush=True)
+                return
+            topic, plan = queued
         else:
             topic = next_topic(topics, used)
             if topic is None:
