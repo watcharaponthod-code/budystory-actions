@@ -5,7 +5,7 @@ on:
       mode:
         description: 'Reviewed preview renders the scripted story. Reviewed publish uploads its approved MP4.'
         type: choice
-        options: [preview, reviewed-preview, reviewed-publish, queue-preview, queue-audit, dry-run, publish]
+        options: [preview, reviewed-preview, reviewed-publish, queue-preview, queue-audit, queue-publish, dry-run, publish]
         default: preview
       reviewed_run_id:
         description: 'Run ID of the reviewed-preview to publish'
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   render:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || inputs.mode == 'queue-audit' || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_SHA256 != ''))) || (github.event_name == 'schedule' && vars.SPACE_GITHUB_AUTO == 'true') || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || inputs.mode == 'queue-audit' || (inputs.mode == 'queue-publish' && vars.SPACE_GITHUB_AUTO == 'true') || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_SHA256 != ''))) || (github.event_name == 'schedule' && vars.SPACE_GITHUB_AUTO == 'true') || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
     permissions:
       contents: read
       actions: read
@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - name: Check whether a reviewed story is due
         id: queue
-        if: github.event_name == 'schedule' && vars.SPACE_GITHUB_AUTO == 'true'
+        if: vars.SPACE_GITHUB_AUTO == 'true' && (github.event_name == 'schedule' || inputs.mode == 'queue-publish')
         env:
           SPACE_MODE: queue-check
           MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
