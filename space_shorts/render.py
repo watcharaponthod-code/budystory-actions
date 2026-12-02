@@ -16,6 +16,8 @@ VIDEO_API = 'https://gateway.maton.ai/youtube/'
 CHANNEL = 'UCovwtNBSLDVNAhOVuRduTew'
 MUSIC = 'Music: Dreamy Soundscape for Meditation, Relaxing Ambient Soundscape, Weightless Soundscape for Sleep by AmbiNet (Pixabay Content License).'
 THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
+DAILY_LIMIT = 10
+TOPIC_MARKER = 'VDstudio Short: '
 PREVIEW = {
     'title': "Why do Saturn's rings seem to vanish?",
     'scenes': [
@@ -101,7 +103,7 @@ def validate_plan(plan, topic):
         if not scene['voice'].isascii() or not 14 <= len(scene['voice'].split()) <= 29:
             raise ValueError('Narration must be English and fit its scene')
         voices.append(scene['voice'])
-    if sum(len(voice) for voice in voices) > 840:
+    if sum(len(voice) for voice in voices) > 610:
         raise ValueError('Narration exceeds the daily TTS budget')
 
 
@@ -166,18 +168,26 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
     path.write_text(content, encoding='utf-8')
 
 
-def assemble(directory, plan, assets, music, preview):
+def assemble(directory, plan, assets, music, mode):
     durations = []
+    reviewed = mode.startswith('reviewed-')
+    extension = 'wav' if reviewed else 'mp3'
     for index, scene in enumerate(plan['scenes']):
-        voice = directory / f'voice{index}.mp3'
-        if preview:
+        voice = directory / f'voice{index}.{extension}'
+        if mode == 'preview':
             ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 11, voice, cwd=directory)
+        elif reviewed:
+            subprocess.run([os.environ['SPACE_PIPER_PY'], '-m', 'piper', '-m', os.environ['SPACE_PIPER_MODEL'],
+                            '-f', str(voice), '--', scene['voice']], check=True, timeout=40)
         else:
             voice.write_bytes(cloudflare('/voice', {'text': scene['voice']}))
         durations.append(float(probe(voice)['format']['duration']))
-    speed = sum(durations) / 56
-    if not 0.78 <= speed <= 1.24:
+    spoken_length = sum(durations)
+    target_length = max(50, min(56, spoken_length))
+    speed = spoken_length / target_length
+    if not 0.76 <= speed <= 1.24 or min(durations) < 3:
         raise RuntimeError('Narration does not fit a one-minute Short at a natural speed')
+    print(f'Narration duration: {spoken_length:.2f}s before tempo adjustment ({mode})', flush=True)
     offsets = {key: 0 for key in assets}
     for index, (seconds, scene) in enumerate(zip(durations, plan['scenes'])):
         length = seconds / speed
@@ -189,7 +199,7 @@ def assemble(directory, plan, assets, music, preview):
         filters = ("scale=1000:1000:force_original_aspect_ratio=decrease:force_divisible_by=2,"
                    "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x101924,setsar=1,"
                    f"fps=30,ass=scene{index}.ass")
-        ffmpeg('-stream_loop', -1, '-ss', f'{start:.2f}', '-i', source, '-i', f'voice{index}.mp3',
+        ffmpeg('-stream_loop', -1, '-ss', f'{start:.2f}', '-i', source, '-i', f'voice{index}.{extension}',
                '-map', '0:v:0', '-map', '1:a:0', '-vf', filters, '-af', f'atempo={speed:.5f},apad',
                '-t', f'{length:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 22, '-pix_fmt', 'yuv420p',
                '-c:a', 'aac', '-ar', 48000, '-ac', 2, f'part{index}.mp4', cwd=directory)
@@ -197,14 +207,14 @@ def assemble(directory, plan, assets, music, preview):
         stream.writelines(f"file 'part{i}.mp4'\n" for i in range(len(durations)))
     final = directory / 'final.mp4'
     ffmpeg('-f', 'concat', '-safe', 1, '-i', 'parts.txt', '-stream_loop', -1, '-i', music,
-           '-filter_complex', '[0:a]volume=1.0[v];[1:a]volume=-22dB,afade=t=in:d=0.6,afade=t=out:st=54:d=2[m];'
+           '-filter_complex', f'[0:a]volume=1.0[v];[1:a]volume=-22dB,afade=t=in:d=0.6,afade=t=out:st={target_length - 2:.2f}:d=2[m];'
                               '[v][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]',
            '-map', '0:v:0', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
            '-movflags', '+faststart', final, cwd=directory)
     info = probe(final)
     width_height = [(s['width'], s['height']) for s in info['streams'] if s['codec_type'] == 'video']
     length = float(info['format']['duration'])
-    if width_height != [(1080, 1920)] or not 54 <= length <= 59 or not any(s['codec_type'] == 'audio' for s in info['streams']):
+    if width_height != [(1080, 1920)] or not 49.8 <= length <= 59 or not any(s['codec_type'] == 'audio' for s in info['streams']):
         raise RuntimeError('Final video failed media verification')
     print(f'Render verified: 1080x1920, {length:.2f}s, {final.stat().st_size:,} bytes with audio', flush=True)
     return final
@@ -228,7 +238,7 @@ def verified_uploads_playlist():
 def upload(final, topic, title):
     credits = '\n'.join(f"{asset['credit']} — {asset['source']}" for asset in topic['assets'])
     description = '\n'.join([title, '', 'Sources and footage credits', *topic['sources'], credits, MUSIC,
-                             '', '#shorts #space #astronomy', 'VDstudio Short: ' + topic['id']])
+                             '', '#shorts #space #astronomy', TOPIC_MARKER + topic['id']])
     metadata = {'snippet': {'title': title, 'description': description, 'defaultLanguage': 'en',
                             'defaultAudioLanguage': 'en', 'categoryId': '28'},
                 'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}
@@ -243,29 +253,50 @@ def upload(final, topic, title):
     print('Uploaded https://youtube.com/shorts/' + result['id'], flush=True)
 
 
+def published_shorts(playlist, today):
+    used, today_count = set(), 0
+    token = None
+    while True:
+        query = {'part': 'snippet,contentDetails', 'playlistId': playlist, 'maxResults': 50}
+        if token:
+            query['pageToken'] = token
+        page = youtube('youtube/v3/playlistItems', query)
+        for record in page['items']:
+            lines = record['snippet'].get('description', '').splitlines()
+            if not lines or not lines[-1].startswith(TOPIC_MARKER):
+                continue
+            used.add(lines[-1].removeprefix(TOPIC_MARKER).strip())
+            published = record['contentDetails'].get('videoPublishedAt')
+            if published and dt.datetime.fromisoformat(published).astimezone(THAI_ZONE).date() == today:
+                today_count += 1
+        token = page.get('nextPageToken')
+        if not token:
+            return used, today_count
+
+
 def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Production renders run on GitHub Actions')
     mode = os.environ['SPACE_MODE']
-    if mode not in ('preview', 'dry-run', 'publish'):
+    if mode not in ('preview', 'reviewed-preview', 'reviewed-publish', 'dry-run', 'publish'):
         raise SystemExit('Unsupported workflow mode')
+    publish = mode in ('publish', 'reviewed-publish')
     playlist = verified_uploads_playlist()
     print('Maton authorization resolves to VDstudio', flush=True)
     directory = Path('space-shorts-output').resolve()
     directory.mkdir(exist_ok=True)
     with Media(directory) as media:
         topics = media.tool('search_footage')
-        if mode == 'preview':
-            topic, plan = topics[0], PREVIEW
-        else:
-            uploads = youtube('youtube/v3/playlistItems', {'part': 'snippet,contentDetails',
-                              'playlistId': playlist, 'maxResults': 50})['items']
-            past = [v for v in uploads if 'VDstudio Short: ' in v['snippet'].get('description', '')]
-            today = dt.datetime.now(THAI_ZONE).date()
-            if mode == 'publish' and any(dt.datetime.fromisoformat(v['contentDetails']['videoPublishedAt']).astimezone(THAI_ZONE).date() == today for v in past if v['contentDetails'].get('videoPublishedAt')):
-                print('A VDstudio space Short has already gone live this Thai day')
+        used, today_count = published_shorts(playlist, dt.datetime.now(THAI_ZONE).date()) if publish or mode == 'dry-run' else (set(), 0)
+        if publish and today_count >= DAILY_LIMIT:
+            print(f'Daily limit reached: {today_count} VDstudio space Shorts')
+            return
+        if mode == 'preview' or mode.startswith('reviewed-'):
+            topic, plan = next(item for item in topics if item['id'] == 'saturn-rings-edge-on'), PREVIEW
+            if publish and topic['id'] in used:
+                print('The reviewed Saturn Short has already been published')
                 return
-            used = {v['snippet']['description'].split('VDstudio Short: ')[-1].strip() for v in past}
+        else:
             topic = next((item for item in topics if item['id'] not in used), None)
             if topic is None:
                 raise RuntimeError('All reviewed astronomy topics were published')
@@ -275,8 +306,8 @@ def main():
         for key in dict.fromkeys(scene['asset_id'] for scene in plan['scenes']):
             assets[key] = media.tool('download_footage', {'asset_id': key})
             print(f'Downloaded reviewed footage {key} through MCP', flush=True)
-        final = assemble(directory, plan, assets, music_for(directory), preview=mode == 'preview')
-        if mode == 'publish':
+        final = assemble(directory, plan, assets, music_for(directory), mode)
+        if publish:
             upload(final, topic, plan['title'])
 
 

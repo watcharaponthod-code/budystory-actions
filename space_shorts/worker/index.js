@@ -1,5 +1,5 @@
-const DIRECTOR = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const NARRATOR = '@cf/deepgram/aura-2-en';
+const DIRECTOR = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+const NARRATOR = '@cf/deepgram/aura-1';
 
 export default {
   async fetch(request, env) {
@@ -22,7 +22,7 @@ export default {
         if (!audio.ok) return new Response('Narration unavailable', { status: 503 });
         return new Response(audio.body, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' } });
       }
-      const prompt = `Write a sourced astronomy YouTube Short for VDstudio using only the facts below. Make one strong opening question and resolve it by the final scene. Distinguish visualizations, false color and direct observations correctly. Never invent a quote, claim or asset. Use plain English with ASCII punctuation and spell out scientific expressions in narration. Keep the title under 88 characters. Return one JSON object with title and scenes. Exactly five scenes. Each scene has asset_id from the available assets list, caption of 8 to 45 characters, and voice of 19 to 24 words. Use both assets and choose footage that illustrates the line. Maximum 840 characters of narration in total. No markdown.\n${JSON.stringify(input)}`;
+      const prompt = `Write a sourced astronomy YouTube Short for VDstudio using only the facts below. Make one strong opening question and resolve it by the final scene. Distinguish visualizations, false color and direct observations correctly. Never invent a quote, claim or asset. Use plain English with ASCII punctuation and spell out scientific expressions. Keep the title under 88 characters. Return one JSON object with title and scenes. Exactly five scenes. Each scene has asset_id from the available assets list, caption of 8 to 45 characters, and voice of 16 to 21 short words. Use both assets and choose footage that illustrates the line. Maximum 610 characters of narration in total. No markdown.\n${JSON.stringify(input)}`;
       const response = await env.AI.run(DIRECTOR, {
         messages: [{ role: 'user', content: prompt }], max_tokens: 850, temperature: 0.35,
       });

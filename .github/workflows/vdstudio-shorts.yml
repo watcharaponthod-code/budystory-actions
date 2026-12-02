@@ -3,12 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Preview tests editing and longform music. Dry-run adds narration and the Cloudflare plan.'
+        description: 'Preview tests editing. Reviewed preview uses free GitHub narration. Publish uses Cloudflare.'
         type: choice
-        options: [preview, dry-run, publish]
+        options: [preview, reviewed-preview, reviewed-publish, dry-run, publish]
         default: preview
   schedule:
-    - cron: '26 11 * * *'
+    - cron: '19 1-10 * * *'
+    - cron: '43 11,12,13 * * *'
 
 permissions:
   contents: read
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   render:
-    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview') || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && (github.event_name == 'workflow_dispatch' || vars.SPACE_AUTO_PUBLISH == 'true'))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_PUBLISH == 'true'))) || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -31,6 +32,18 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg
           fi
+      - name: Prepare the reviewed narration voice
+        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'reviewed-publish'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/space-voice"
+          "$RUNNER_TEMP/space-voice/bin/python" -m pip install -q piper-tts==1.3.0
+          voice_dir="$RUNNER_TEMP/space-voice/model"
+          mkdir -p "$voice_dir"
+          base='https://huggingface.co/rhasspy/piper-voices/resolve/441d4acfc479677c7f0ea54f722b39ad58f3fb70/en/en_US/lessac/medium/en_US-lessac-medium.onnx'
+          curl -fLSs --max-time 80 --retry 2 "$base" -o "$voice_dir/voice.onnx"
+          curl -fLSs --max-time 30 --retry 2 "$base.json" -o "$voice_dir/voice.onnx.json"
+          echo "SPACE_PIPER_PY=$RUNNER_TEMP/space-voice/bin/python" >> "$GITHUB_ENV"
+          echo "SPACE_PIPER_MODEL=$voice_dir/voice.onnx" >> "$GITHUB_ENV"
       - name: Assemble VDstudio Short
         env:
           SPACE_MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
