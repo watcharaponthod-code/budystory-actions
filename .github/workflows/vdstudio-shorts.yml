@@ -5,14 +5,14 @@ on:
       mode:
         description: 'Reviewed preview renders the scripted story. Reviewed publish uploads its approved MP4.'
         type: choice
-        options: [preview, reviewed-preview, reviewed-publish, queue-preview, dry-run, publish]
+        options: [preview, reviewed-preview, reviewed-publish, queue-preview, queue-audit, dry-run, publish]
         default: preview
       reviewed_run_id:
         description: 'Run ID of the reviewed-preview to publish'
         type: string
   schedule:
     - cron: '19 1-10 * * *'
-    - cron: '43 11,12,13 * * *'
+    - cron: '7,22,37,52 11-14 * * *'
 
 permissions:
   contents: read
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   render:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_SHA256 != ''))) || (github.event_name == 'schedule' && vars.SPACE_GITHUB_AUTO == 'true') || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || inputs.mode == 'queue-audit' || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_SHA256 != ''))) || (github.event_name == 'schedule' && vars.SPACE_GITHUB_AUTO == 'true') || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
     permissions:
       contents: read
       actions: read
@@ -73,12 +73,12 @@ jobs:
           name: vdstudio-reviewed-preview
           path: space-shorts-output
       - name: Prepare the reviewed narration voice
-        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || steps.queue.outputs.ready == 'true'
+        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || inputs.mode == 'queue-audit' || steps.queue.outputs.ready == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install the approved narration model
-        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || steps.queue.outputs.ready == 'true'
+        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'queue-preview' || inputs.mode == 'queue-audit' || steps.queue.outputs.ready == 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/space-voice"
           "$RUNNER_TEMP/space-voice/bin/python" -m pip install -q kokoro-onnx==0.6.0 soundfile==0.13.1

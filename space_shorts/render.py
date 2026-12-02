@@ -18,14 +18,17 @@ CHANNEL = 'UCovwtNBSLDVNAhOVuRduTew'
 MUSIC = 'Music: Dreamy Soundscape for Meditation, Relaxing Ambient Soundscape, Weightless Soundscape for Sleep by AmbiNet (Pixabay Content License).'
 THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
 DAILY_LIMIT = 10
+MATON_UPLOAD_RESERVE = 110
 TOPIC_MARKER = 'VDstudio Short: '
 SCENE_COUNT = 6
 REVIEWED_MODES = {'reviewed-preview', 'queue-preview', 'queue-publish'}
 
 
-def request(url, *, data=None, headers=None, limit=4_000_000, timeout=45):
+def request(url, *, data=None, headers=None, limit=4_000_000, timeout=45, response_headers=None):
     try:
         with urlopen(Request(url, data=data, headers=headers or {}), timeout=timeout) as response:
+            if response_headers is not None:
+                response_headers.update(response.headers.items())
             body = response.read(limit + 1)
             if len(body) > limit:
                 raise RuntimeError('Response exceeds size limit')
@@ -183,40 +186,54 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
     path.write_text(content, encoding='utf-8')
 
 
+def reviewed_narrator():
+    from kokoro_onnx import Kokoro
+    model = Path(os.environ['SPACE_VOICE_DIR'])
+    return Kokoro(str(model / 'voice.onnx'), str(model / 'voices.bin'))
+
+
+def reviewed_audio(narrator, scene):
+    samples, rate = narrator.create(scene.get('speech', scene['voice']), voice='af_heart', speed=0.90, lang='en-us')
+    if not samples.size or abs(samples).max() < 0.02:
+        raise RuntimeError('The reviewed narration is silent')
+    return samples, rate
+
+
+def narration_timing(durations, reviewed):
+    spoken = sum(durations)
+    if reviewed:
+        target = min(59.3, spoken / 0.94 + 0.9 * SCENE_COUNT)
+        speed = max(0.94, spoken / (target - 0.4 * SCENE_COUNT))
+        pause = (target - spoken / speed) / SCENE_COUNT
+    else:
+        target = min(59.3, max(54.0, spoken / 0.78))
+        pause = min(0.35, max(0, (target - spoken) / len(durations)))
+        speed = spoken / (target - pause * len(durations))
+    if target < 54 or not 0.76 <= speed <= (1.12 if reviewed else 1.24) or min(durations) < 3:
+        raise RuntimeError(f'Narration does not fit a one-minute Short at a natural speed: {spoken:.2f}s')
+    return target, speed, pause
+
+
 def assemble(directory, plan, assets, music, mode):
     durations = []
     reviewed = mode in REVIEWED_MODES
     extension = 'wav' if reviewed else 'mp3'
     if reviewed:
         import soundfile
-        from kokoro_onnx import Kokoro
-        model = Path(os.environ['SPACE_VOICE_DIR'])
-        narrator = Kokoro(str(model / 'voice.onnx'), str(model / 'voices.bin'))
+        narrator = reviewed_narrator()
     for index, scene in enumerate(plan['scenes']):
         voice = directory / f'voice{index}.{extension}'
         if mode == 'preview':
             ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 9.8, voice, cwd=directory)
         elif reviewed:
-            narration = scene.get('speech', scene['voice'])
-            samples, sample_rate = narrator.create(narration, voice='af_heart', speed=0.90, lang='en-us')
-            if not samples.size or abs(samples).max() < 0.02:
-                raise RuntimeError('The reviewed narration is silent')
+            samples, sample_rate = reviewed_audio(narrator, scene)
             soundfile.write(voice, samples, sample_rate, subtype='PCM_16')
         else:
             voice.write_bytes(cloudflare('/voice', {'text': scene['voice']}))
         durations.append(float(probe(voice)['format']['duration']))
     spoken_length = sum(durations)
-    if reviewed:
-        target_length = min(59.3, spoken_length / 0.94 + 0.9 * SCENE_COUNT)
-        speed = max(0.94, spoken_length / (target_length - 0.4 * SCENE_COUNT))
-        pause = (target_length - spoken_length / speed) / SCENE_COUNT
-    else:
-        target_length = min(59.3, max(54.0, spoken_length / 0.78))
-        pause = min(0.35, max(0, (target_length - spoken_length) / len(durations)))
-        speed = spoken_length / (target_length - pause * len(durations))
+    target_length, speed, pause = narration_timing(durations, reviewed)
     print(f'Narration duration: {spoken_length:.2f}s before tempo adjustment ({mode})', flush=True)
-    if target_length < 54 or speed > (1.12 if reviewed else 1.24) or speed < 0.76 or min(durations) < 3:
-        raise RuntimeError('Narration does not fit a one-minute Short at a natural speed')
     footage_lengths = {key: float(probe(asset['path'])['format']['duration']) for key, asset in assets.items()}
     remaining_shots = {key: sum(scene['asset_id'] == key for scene in plan['scenes']) for key in assets}
     offsets = {key: asset.get('in_point', 0.0) for key, asset in assets.items()}
@@ -276,16 +293,17 @@ def verify_video(final):
     print(f'Render verified: 1080x1920, {length:.2f}s, {final.stat().st_size:,} bytes with audio', flush=True)
 
 
-def youtube(route, query, data=None, content_type=None):
+def youtube(route, query, data=None, content_type=None, response_headers=None):
     headers = {'Authorization': 'Bearer ' + os.environ['MATON_API_KEY'],
                'Maton-Connection': os.environ['MATON_VD_CONNECTION']}
     if content_type:
         headers['Content-Type'] = content_type
-    return json.loads(request(VIDEO_API + route + '?' + urlencode(query), data=data, headers=headers, timeout=180))
+    return json.loads(request(VIDEO_API + route + '?' + urlencode(query), data=data, headers=headers, timeout=180,
+                              response_headers=response_headers))
 
 
-def verified_uploads_playlist():
-    result = youtube('youtube/v3/channels', {'part': 'contentDetails', 'mine': 'true'})
+def verified_uploads_playlist(response_headers=None):
+    result = youtube('youtube/v3/channels', {'part': 'contentDetails', 'mine': 'true'}, response_headers=response_headers)
     if [item['id'] for item in result['items']] != [CHANNEL]:
         raise RuntimeError('Maton connection did not resolve to VDstudio')
     return result['items'][0]['contentDetails']['relatedPlaylists']['uploads']
@@ -359,6 +377,17 @@ def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Production renders run on GitHub Actions')
     mode = os.environ['SPACE_MODE']
+    if mode == 'queue-audit':
+        catalog = {topic['id']: topic for topic in json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))}
+        plans = json.loads((ROOT / 'reviewed_queue.json').read_text(encoding='utf-8'))
+        narrator = reviewed_narrator()
+        for plan in plans:
+            validate_plan(plan, catalog[plan['topic_id']], reviewed=True)
+            tracks = [reviewed_audio(narrator, scene) for scene in plan['scenes']]
+            print(f"Checking {plan['topic_id']}", flush=True)
+            target, _, _ = narration_timing([len(samples) / rate for samples, rate in tracks], reviewed=True)
+            print(f"Verified {plan['topic_id']}: {target:.2f}s", flush=True)
+        return
     if mode not in ('preview', 'reviewed-preview', 'reviewed-publish',
                     'queue-preview', 'queue-publish', 'queue-check', 'dry-run', 'publish'):
         raise SystemExit('Unsupported workflow mode')
@@ -370,7 +399,15 @@ def main():
         used, today_count = {}, 0
         today = dt.datetime.now(THAI_ZONE).date()
         if publish or mode in ('dry-run', 'queue-preview', 'queue-check'):
-            playlist = verified_uploads_playlist()
+            headers = {}
+            playlist = verified_uploads_playlist(headers)
+            quota = next((value for name, value in headers.items() if name.lower() == 'ratelimit'), '')
+            remaining = re.search(r'"maton-daily"[^,]*;r=(\d+)', quota)
+            if mode == 'queue-check' and remaining and int(remaining[1]) < MATON_UPLOAD_RESERVE:
+                with Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as stream:
+                    stream.write('ready=false\n')
+                print('Waiting for Maton daily allowance before rendering', flush=True)
+                return
             print('Maton authorization resolves to VDstudio', flush=True)
             used, today_count = published_shorts(playlist, today)
         if mode == 'queue-check':
