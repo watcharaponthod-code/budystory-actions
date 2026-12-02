@@ -5,7 +5,7 @@ on:
       mode:
         description: 'Preview tests editing. Reviewed preview uses free GitHub narration. Publish uses Cloudflare.'
         type: choice
-        options: [preview, reviewed-preview, reviewed-publish, dry-run, publish]
+        options: [preview, reviewed-preview, dry-run, publish]
         default: preview
   schedule:
     - cron: '19 1-10 * * *'
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   render:
-    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview' || (inputs.mode == 'reviewed-publish' && vars.SPACE_REVIEWED_PUBLISH == 'true'))) || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'reviewed-preview')) || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'publish' || inputs.mode == 'dry-run')) || (github.event_name == 'schedule' && vars.SPACE_AUTO_PUBLISH == 'true')))
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -33,12 +33,12 @@ jobs:
             sudo apt-get install -y -qq ffmpeg
           fi
       - name: Prepare the reviewed narration voice
-        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'reviewed-publish'
+        if: inputs.mode == 'reviewed-preview'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install the approved narration model
-        if: inputs.mode == 'reviewed-preview' || inputs.mode == 'reviewed-publish'
+        if: inputs.mode == 'reviewed-preview'
         run: |
           python3 -m venv "$RUNNER_TEMP/space-voice"
           "$RUNNER_TEMP/space-voice/bin/python" -m pip install -q kokoro-onnx==0.6.0 soundfile==0.13.1
@@ -60,3 +60,12 @@ jobs:
           MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
           MATON_VD_CONNECTION: ${{ secrets.MATON_VD_CONNECTION }}
         run: '"${SPACE_NARRATOR_PY:-python3}" -u space_shorts/render.py'
+      - name: Keep the full English preview for review
+        if: inputs.mode == 'reviewed-preview'
+        uses: actions/upload-artifact@v4
+        with:
+          name: vdstudio-radio-burst-preview
+          path: space-shorts-output/final.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2

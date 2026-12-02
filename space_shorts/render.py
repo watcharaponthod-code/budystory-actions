@@ -18,14 +18,17 @@ MUSIC = 'Music: Dreamy Soundscape for Meditation, Relaxing Ambient Soundscape, W
 THAI_ZONE = dt.timezone(dt.timedelta(hours=7))
 DAILY_LIMIT = 10
 TOPIC_MARKER = 'VDstudio Short: '
+SCENE_COUNT = 6
+PREVIEW_TOPIC = 'milky-way-radio-burst'
 PREVIEW = {
-    'title': "Why do Saturn's rings seem to vanish?",
+    'title': 'The radio signal that lasted one millisecond',
     'scenes': [
-        {'asset_id': 'cassini-crossing', 'caption': "Saturn's disappearing rings", 'voice': 'Saturn can appear to lose its rings. What changes is how we see them.'},
-        {'asset_id': 'hubble-moons', 'caption': 'Look from the edge', 'voice': 'Think of a sheet of paper. From the front it is broad. From the edge it becomes a line.'},
-        {'asset_id': 'cassini-crossing', 'caption': 'A changing angle', 'voice': 'Saturn and Earth travel around the Sun. As their positions change, the rings can turn nearly edge-on from our point of view.'},
-        {'asset_id': 'hubble-moons', 'caption': 'Hubble visualization', 'voice': 'A small telescope can struggle to see them from that angle. In this visualization, several moons pass in front of Saturn.'},
-        {'asset_id': 'cassini-crossing', 'caption': 'The rings are still there', 'voice': 'Cassini saw a similar effect when it crossed the ring plane. The rings stayed in place. The spacecraft simply saw them from a new angle.'},
+        {'asset_id': 'frb-close-flare', 'caption': 'A one-millisecond signal', 'voice': 'One thousandth of a second. That is how long a strange radio flash lasted. This one came from inside our own galaxy.'},
+        {'asset_id': 'frb-wide-storm', 'caption': 'The clues from April 2020', 'voice': 'On April twenty eighth, twenty twenty, radio telescopes caught the flash. At almost the same time, space telescopes saw a sudden burst of X rays.'},
+        {'asset_id': 'frb-swift', 'caption': 'Two clues, one source', 'voice': 'The two signals led back to a tiny, dead star called a magnetar. Before that day, no fast radio burst had been found inside the Milky Way.'},
+        {'asset_id': 'frb-field-lines', 'caption': 'A star crushed to city size', 'voice': 'A magnetar is the crushed core of a dead star. It is about the size of a city and has an extremely strong magnetic field.'},
+        {'asset_id': 'frb-overhead-storm', 'caption': 'A natural source for one burst', 'voice': 'That flare gave scientists direct evidence that magnetars can make fast radio bursts. This NASA animation gives us a close look at what may happen.'},
+        {'asset_id': 'frb-field-emergence', 'caption': 'The rest of the mystery', 'voice': 'We know where that flash came from. But fast radio bursts from other galaxies still leave an open question. Can the same kind of star explain them all?'},
     ],
 }
 
@@ -90,20 +93,22 @@ def plan_episode(topic):
     return plan
 
 
-def validate_plan(plan, topic):
+def validate_plan(plan, topic, *, reviewed=False):
     allowed = {asset['id'] for asset in topic['assets']}
     if not isinstance(plan['title'], str) or not 8 <= len(plan['title']) <= 88:
         raise ValueError('Invalid short title')
-    if len(plan['scenes']) != 5 or len({scene['asset_id'] for scene in plan['scenes']}) < 2:
-        raise ValueError('The five-scene plan needs both footage sources')
+    shots = [scene['asset_id'] for scene in plan['scenes']]
+    if (len(shots) != SCENE_COUNT or len(set(shots)) < min(SCENE_COUNT, len(allowed))
+            or any(a == b for a, b in zip(shots, shots[1:]))):
+        raise ValueError('Use six scenes, as many distinct source clips as possible, and no adjacent repeats')
     voices = []
     for scene in plan['scenes']:
         if scene['asset_id'] not in allowed or not 8 <= len(scene['caption']) <= 45:
             raise ValueError('The plan contains an unknown asset or a caption outside the screen budget')
-        if not scene['voice'].isascii() or not 14 <= len(scene['voice'].split()) <= 29:
+        if not scene['voice'].isascii() or not 12 <= len(scene['voice'].split()) <= 32:
             raise ValueError('Narration must be English and fit its scene')
         voices.append(scene['voice'])
-    if sum(len(voice) for voice in voices) > 610:
+    if not reviewed and sum(len(voice) for voice in voices) > 610:
         raise ValueError('Narration exceeds the daily TTS budget')
 
 
@@ -140,7 +145,7 @@ def caption(line):
     return ' '.join(re.sub(r'[{}\\\r\n]', ' ', line).split())
 
 
-def subtitles(path, heading, text, duration):
+def subtitles(path, heading, text, duration, is_illustration):
     words = text.split()
     groups = [words[start:start + 6] for start in range(0, len(words), 6)]
     def timestamp(seconds):
@@ -154,12 +159,15 @@ PlayResY: 1920
 WrapStyle: 0
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Header,DejaVu Sans,62,&H00E1EFFF,&H00FFFFFF,&H00241910,&H00000000,-1,0,0,0,100,100,1,0,1,3,0,8,100,120,250,1
-Style: Say,DejaVu Sans,52,&H00FFFFFF,&H00FFFFFF,&H00241910,&H00000000,-1,0,0,0,100,100,0,0,1,5,0,2,100,160,380,1
+Style: Header,DejaVu Sans,66,&H00EDFAFF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,0,0,1,5,1,8,112,152,240,1
+Style: Source,DejaVu Sans,29,&H00FFFFFF,&H00FFFFFF,&H00140C08,&H50000000,0,0,0,0,100,100,0,0,1,3,0,7,76,152,171,1
+Style: Say,DejaVu Sans,52,&H00FFFFFF,&H00FFFFFF,&H00140C08,&H50000000,-1,0,0,0,100,100,0,0,1,5,1,2,112,176,391,1
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
-    content += event(0, duration, 'Header', heading)
+    content += event(0, min(duration, 3.2), 'Header', heading)
+    if is_illustration:
+        content += event(0, duration, 'Source', 'NASA visualization')
     offset = 0.0
     for phrases in groups:
         end = offset + duration * len(phrases) / len(words)
@@ -170,7 +178,7 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 
 def assemble(directory, plan, assets, music, mode):
     durations = []
-    reviewed = mode.startswith('reviewed-')
+    reviewed = mode == 'reviewed-preview'
     extension = 'wav' if reviewed else 'mp3'
     if reviewed:
         import soundfile
@@ -180,9 +188,9 @@ def assemble(directory, plan, assets, music, mode):
     for index, scene in enumerate(plan['scenes']):
         voice = directory / f'voice{index}.{extension}'
         if mode == 'preview':
-            ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 11, voice, cwd=directory)
+            ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 9.8, voice, cwd=directory)
         elif reviewed:
-            samples, sample_rate = narrator.create(scene['voice'], voice='af_heart', speed=0.80, lang='en-us')
+            samples, sample_rate = narrator.create(scene['voice'], voice='af_heart', speed=0.90, lang='en-us')
             if not samples.size or abs(samples).max() < 0.02:
                 raise RuntimeError('The reviewed narration is silent')
             soundfile.write(voice, samples, sample_rate, subtype='PCM_16')
@@ -190,24 +198,41 @@ def assemble(directory, plan, assets, music, mode):
             voice.write_bytes(cloudflare('/voice', {'text': scene['voice']}))
         durations.append(float(probe(voice)['format']['duration']))
     spoken_length = sum(durations)
-    target_length = max(50, min(56, spoken_length))
-    speed = spoken_length / target_length
+    target_length = min(59.3, max(54.0, spoken_length / 0.78))
+    pause = min(0.35, max(0, (target_length - spoken_length) / len(durations)))
+    speed = spoken_length / (target_length - pause * len(durations))
     print(f'Narration duration: {spoken_length:.2f}s before tempo adjustment ({mode})', flush=True)
     if not 0.76 <= speed <= 1.24 or min(durations) < 3:
         raise RuntimeError('Narration does not fit a one-minute Short at a natural speed')
-    offsets = {key: 0 for key in assets}
+    footage_lengths = {key: float(probe(asset['path'])['format']['duration']) for key, asset in assets.items()}
+    remaining_shots = {key: sum(scene['asset_id'] == key for scene in plan['scenes']) for key in assets}
+    offsets = {key: 0.0 for key in assets}
+    cover = 'scale=1080:1920:force_original_aspect_ratio=increase:force_divisible_by=2,crop=1080:1920'
     for index, (seconds, scene) in enumerate(zip(durations, plan['scenes'])):
-        length = seconds / speed
-        subtitles(directory / f'scene{index}.ass', scene['caption'], scene['voice'], length)
+        spoken_scene = seconds / speed
+        length = spoken_scene + pause
         asset_id = scene['asset_id']
-        source = assets[asset_id]['path']
-        start = min(offsets[asset_id], max(0.0, float(probe(source)['format']['duration']) - length - 0.1))
-        offsets[asset_id] += length
-        filters = ("scale=1000:1000:force_original_aspect_ratio=decrease:force_divisible_by=2,"
-                   "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x101924,setsar=1,"
-                   f"fps=30,ass=scene{index}.ass")
-        ffmpeg('-stream_loop', -1, '-ss', f'{start:.2f}', '-i', source, '-i', f'voice{index}.{extension}',
-               '-map', '0:v:0', '-map', '1:a:0', '-vf', filters, '-af', f'atempo={speed:.5f},apad',
+        asset = assets[asset_id]
+        subtitles(directory / f'scene{index}.ass', scene['caption'], scene['voice'], spoken_scene, asset.get('illustration'))
+        start = offsets[asset_id]
+        available = (footage_lengths[asset_id] - start) / remaining_shots[asset_id]
+        footage = min(available, length)
+        offsets[asset_id] += footage
+        remaining_shots[asset_id] -= 1
+        expansion = min(2, length / footage)
+        if asset.get('framing') == 'fit':
+            frame = ('split[background][original];'
+                     f'[background]{cover},gblur=sigma=26,eq=brightness=-0.12[canvas];'
+                     '[original]scale=1080:1920:force_original_aspect_ratio=decrease:force_divisible_by=2[foreground];'
+                     '[canvas][foreground]overlay=(W-w)/2:(H-h)/2')
+        else:
+            frame = cover
+        filters = (f'[0:v]trim=duration={footage:.4f},setpts={expansion:.6f}*(PTS-STARTPTS),'
+                   f'{frame},setsar=1,fps=30,tpad=stop_mode=clone:stop_duration={length:.3f},ass=scene{index}.ass[v]')
+        print(f'Shot {index + 1}: {asset_id}, {length:.2f}s on screen from {footage:.2f}s of source footage', flush=True)
+        ffmpeg('-ss', f'{start:.4f}', '-i', asset['path'], '-i', f'voice{index}.{extension}',
+               '-filter_complex_threads', 2, '-filter_complex', filters, '-map', '[v]', '-map', '1:a:0',
+               '-af', f'atempo={speed:.5f},apad',
                '-t', f'{length:.3f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', 22, '-pix_fmt', 'yuv420p',
                '-c:a', 'aac', '-ar', 48000, '-ac', 2, f'part{index}.mp4', cwd=directory)
     with (directory / 'parts.txt').open('w', encoding='utf-8') as stream:
@@ -221,7 +246,7 @@ def assemble(directory, plan, assets, music, mode):
     info = probe(final)
     width_height = [(s['width'], s['height']) for s in info['streams'] if s['codec_type'] == 'video']
     length = float(info['format']['duration'])
-    if width_height != [(1080, 1920)] or not 49.8 <= length <= 59 or not any(s['codec_type'] == 'audio' for s in info['streams']):
+    if width_height != [(1080, 1920)] or not 53.8 <= length < 60 or not any(s['codec_type'] == 'audio' for s in info['streams']):
         raise RuntimeError('Final video failed media verification')
     print(f'Render verified: 1080x1920, {length:.2f}s, {final.stat().st_size:,} bytes with audio', flush=True)
     return final
@@ -242,9 +267,9 @@ def verified_uploads_playlist():
     return result['items'][0]['contentDetails']['relatedPlaylists']['uploads']
 
 
-def upload(final, topic, title):
-    credits = '\n'.join(f"{asset['credit']} — {asset['source']}" for asset in topic['assets'])
-    description = '\n'.join([title, '', 'Sources and footage credits', *topic['sources'], credits, MUSIC,
+def upload(final, topic, title, assets):
+    credits = dict.fromkeys(f"{asset['credit']} — {asset['source']}" for asset in assets.values())
+    description = '\n'.join([title, '', 'Sources and footage credits', *topic['sources'], *credits, MUSIC,
                              '', '#shorts #space #astronomy', TOPIC_MARKER + topic['id']])
     metadata = {'snippet': {'title': title, 'description': description, 'defaultLanguage': 'en',
                             'defaultAudioLanguage': 'en', 'categoryId': '28'},
@@ -261,7 +286,7 @@ def upload(final, topic, title):
 
 
 def published_shorts(playlist, today):
-    used, today_count = set(), 0
+    used, today_count = {}, 0
     token = None
     while True:
         query = {'part': 'snippet,contentDetails', 'playlistId': playlist, 'maxResults': 50}
@@ -272,39 +297,53 @@ def published_shorts(playlist, today):
             lines = record['snippet'].get('description', '').splitlines()
             if not lines or not lines[-1].startswith(TOPIC_MARKER):
                 continue
-            used.add(lines[-1].removeprefix(TOPIC_MARKER).strip())
             published = record['contentDetails'].get('videoPublishedAt')
-            if published and dt.datetime.fromisoformat(published).astimezone(THAI_ZONE).date() == today:
+            topic_id = lines[-1].removeprefix(TOPIC_MARKER).strip()
+            date = dt.datetime.fromisoformat(published) if published else dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+            if topic_id not in used or date > used[topic_id]:
+                used[topic_id] = date
+            if published and date.astimezone(THAI_ZONE).date() == today:
                 today_count += 1
         token = page.get('nextPageToken')
         if not token:
             return used, today_count
 
 
+def next_topic(topics, used):
+    oldest = dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+    last_publication = {}
+    for topic in topics:
+        if topic['id'] in used:
+            category = topic['category']
+            last_publication[category] = max(last_publication.get(category, oldest), used[topic['id']])
+    return min((topic for topic in topics if topic['id'] not in used),
+               key=lambda topic: last_publication.get(topic['category'], oldest), default=None)
+
+
 def main():
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise SystemExit('Production renders run on GitHub Actions')
     mode = os.environ['SPACE_MODE']
-    if mode not in ('preview', 'reviewed-preview', 'reviewed-publish', 'dry-run', 'publish'):
+    if mode not in ('preview', 'reviewed-preview', 'dry-run', 'publish'):
         raise SystemExit('Unsupported workflow mode')
-    publish = mode in ('publish', 'reviewed-publish')
-    playlist = verified_uploads_playlist()
-    print('Maton authorization resolves to VDstudio', flush=True)
+    publish = mode == 'publish'
     directory = Path('space-shorts-output').resolve()
     directory.mkdir(exist_ok=True)
     with Media(directory) as media:
         topics = media.tool('search_footage')
-        used, today_count = published_shorts(playlist, dt.datetime.now(THAI_ZONE).date()) if publish or mode == 'dry-run' else (set(), 0)
+        used, today_count = {}, 0
+        if publish or mode == 'dry-run':
+            playlist = verified_uploads_playlist()
+            print('Maton authorization resolves to VDstudio', flush=True)
+            used, today_count = published_shorts(playlist, dt.datetime.now(THAI_ZONE).date())
         if publish and today_count >= DAILY_LIMIT:
             print(f'Daily limit reached: {today_count} VDstudio space Shorts')
             return
-        if mode == 'preview' or mode.startswith('reviewed-'):
-            topic, plan = next(item for item in topics if item['id'] == 'saturn-rings-edge-on'), PREVIEW
-            if publish and topic['id'] in used:
-                print('The reviewed Saturn Short has already been published')
-                return
+        if mode in ('preview', 'reviewed-preview'):
+            topic, plan = next(item for item in topics if item['id'] == PREVIEW_TOPIC), PREVIEW
+            validate_plan(plan, topic, reviewed=True)
         else:
-            topic = next((item for item in topics if item['id'] not in used), None)
+            topic = next_topic(topics, used)
             if topic is None:
                 raise RuntimeError('All reviewed astronomy topics were published')
             plan = plan_episode(topic)
@@ -315,7 +354,7 @@ def main():
             print(f'Downloaded reviewed footage {key} through MCP', flush=True)
         final = assemble(directory, plan, assets, music_for(directory), mode)
         if publish:
-            upload(final, topic, plan['title'])
+            upload(final, topic, plan['title'], assets)
 
 
 if __name__ == '__main__':

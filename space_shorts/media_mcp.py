@@ -31,7 +31,8 @@ def download(asset, directory):
                 if size > 40 * 1024 * 1024:
                     raise ValueError('Footage exceeds 40 MiB')
                 stream.write(chunk)
-    return {'path': str(destination), 'credit': asset['credit'], 'source': asset['source']}
+    return {'path': str(destination), 'credit': asset['credit'], 'source': asset['source'],
+            'framing': asset.get('framing'), 'illustration': asset.get('illustration', False)}
 
 
 def serve(directory):

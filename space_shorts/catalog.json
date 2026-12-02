@@ -1,66 +1,237 @@
 [
   {
+    "id": "milky-way-radio-burst",
+    "category": "cosmic-mysteries",
+    "question": "Where did the radio flash that lasted one millisecond come from?",
+    "sources": [
+      "https://svs.gsfc.nasa.gov/13751/",
+      "https://www.nature.com/articles/s41586-020-2872-x"
+    ],
+    "facts": [
+      "On April 28, 2020, radio telescopes caught the first known fast radio burst from within the Milky Way. The radio flash lasted about a millisecond.",
+      "The radio flash came from a magnetar also producing an X-ray flare. A magnetar is the city-sized remnant of a dead star with an extremely strong magnetic field.",
+      "This event established that magnetars can make fast radio bursts. It did not establish a source for every fast radio burst. The orbital Swift shot and magnetar clips are visualizations."
+    ],
+    "assets": [
+      {
+        "id": "frb-close-flare",
+        "description": "Close-up artist illustration of the April 28 flare and plume.",
+        "source": "https://svs.gsfc.nasa.gov/13751/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013700/a013751/CU_burst_final.mp4",
+        "credit": "NASA Goddard Space Flight Center / Chris Smith (USRA)",
+        "illustration": true
+      },
+      {
+        "id": "frb-wide-storm",
+        "description": "Wide view of the magnetar, showing a storm of X-ray flashes.",
+        "source": "https://svs.gsfc.nasa.gov/13751/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013700/a013751/wideshotfinalnolensflare110220.mp4",
+        "credit": "NASA Goddard Space Flight Center / Chris Smith (USRA)",
+        "illustration": true
+      },
+      {
+        "id": "frb-swift",
+        "description": "Artist view of the Swift X-ray observatory passing Earth.",
+        "source": "https://svs.gsfc.nasa.gov/14786/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a014700/a014786/Swift_S1_v2_4k60.mp4",
+        "credit": "NASA Goddard Space Flight Center Conceptual Image Lab",
+        "illustration": true
+      },
+      {
+        "id": "frb-field-lines",
+        "description": "Flyby wrapping around the magnetar and its powerful field lines.",
+        "source": "https://svs.gsfc.nasa.gov/13751/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013700/a013751/WS_flyby_field_lines_always_on_final.mp4",
+        "credit": "NASA Goddard Space Flight Center / Chris Smith (USRA)",
+        "illustration": true
+      },
+      {
+        "id": "frb-overhead-storm",
+        "description": "Overhead view illustrating smaller flashes on the magnetar surface.",
+        "source": "https://svs.gsfc.nasa.gov/13751/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013700/a013751/MS_overhead_burst_storm_final.mp4",
+        "credit": "NASA Goddard Space Flight Center / Chris Smith (USRA)",
+        "illustration": true
+      },
+      {
+        "id": "frb-field-emergence",
+        "description": "Flyby during which the magnetar field lines appear.",
+        "source": "https://svs.gsfc.nasa.gov/13751/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013700/a013751/WS_flyby_activate_field_lines_final.mp4",
+        "credit": "NASA Goddard Space Flight Center / Chris Smith (USRA)",
+        "illustration": true
+      }
+    ]
+  },
+  {
+    "id": "voyager-golden-record-alien-message",
+    "category": "search-for-life",
+    "question": "How would an alien figure out what is on the Voyager Golden Record?",
+    "sources": [
+      "https://science.nasa.gov/mission/voyager/voyager-golden-record-overview/",
+      "https://science.nasa.gov/mission/voyager/golden-record-contents/"
+    ],
+    "facts": [
+      "Both Voyager spacecraft launched in 1977 with a gold-plated copper phonograph record. It is a time capsule in case another civilization ever finds a spacecraft.",
+      "The record contains images, sounds from Earth, music, and spoken greetings in 55 languages. The cover has pictures explaining playback and uses pulsars to point back to Earth.",
+      "No one knows whether a civilization will ever find it. The shots are artist depictions of the spacecraft, not footage filmed in deep space and not evidence of contact."
+    ],
+    "assets": [
+      {
+        "id": "voyager-beauty-1",
+        "description": "First NASA beauty shot of Voyager in space.",
+        "source": "https://svs.gsfc.nasa.gov/15120/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a015100/a015120/15120_VoyagerBeauty_S01_1080.mp4",
+        "credit": "NASA / Jonathan North",
+        "illustration": true
+      },
+      {
+        "id": "voyager-beauty-2",
+        "description": "Second NASA beauty shot of Voyager in space from a different angle.",
+        "source": "https://svs.gsfc.nasa.gov/15120/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a015100/a015120/15120_VoyagerBeauty_S02_1080.mp4",
+        "credit": "NASA / Jonathan North",
+        "illustration": true
+      },
+      {
+        "id": "voyager-beauty-3",
+        "description": "Third NASA beauty shot of Voyager in space.",
+        "source": "https://svs.gsfc.nasa.gov/15120/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a015100/a015120/15120_VoyagerBeauty_S03_1080.mp4",
+        "credit": "NASA / Jonathan North",
+        "illustration": true
+      },
+      {
+        "id": "voyager-beauty-4",
+        "description": "Fourth NASA beauty shot of Voyager in space.",
+        "source": "https://svs.gsfc.nasa.gov/15120/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a015100/a015120/15120_VoyagerBeauty_S04_1080.mp4",
+        "credit": "NASA / Jonathan North",
+        "illustration": true
+      },
+      {
+        "id": "voyager-beauty-5",
+        "description": "Fifth NASA beauty shot of Voyager in space.",
+        "source": "https://svs.gsfc.nasa.gov/15120/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a015100/a015120/15120_VoyagerBeauty_S05_1080.mp4",
+        "credit": "NASA / Jonathan North",
+        "illustration": true
+      }
+    ]
+  },
+  {
+    "id": "black-hole-shreds-star-tides",
+    "category": "deep-universe",
+    "question": "How can a black hole tear a star into a glowing stream?",
+    "sources": [
+      "https://svs.gsfc.nasa.gov/14620/",
+      "https://svs.gsfc.nasa.gov/12499/",
+      "https://svs.gsfc.nasa.gov/13326/"
+    ],
+    "facts": [
+      "If a star passes too close to a supermassive black hole, the near side feels a stronger pull than the far side. Tidal forces can stretch and pull the star apart.",
+      "Some stellar material can spiral around the black hole. Debris can collide and heat up and emit light. The effect is called a tidal disruption event.",
+      "The visualizations show the disruption and illustrate an accretion disk. Disk simulations on the source page are generic examples, not direct footage of the same event."
+    ],
+    "assets": [
+      {
+        "id": "star-shredding-svs",
+        "description": "Artist animation of a star pulled into a long streamer by a black hole.",
+        "source": "https://svs.gsfc.nasa.gov/14620/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a014600/a014620/3-Tidal_disruption_by_black_hole-HD.mp4",
+        "credit": "NASA Goddard Space Flight Center",
+        "framing": "fit",
+        "illustration": true
+      },
+      {
+        "id": "black-hole-disk-orbit",
+        "description": "NASA simulation orbiting the bright disk surrounding a black hole.",
+        "source": "https://svs.gsfc.nasa.gov/13326/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_Accretion_Disk_Sim_360_1080.mp4",
+        "credit": "NASA Goddard Space Flight Center / Jeremy Schnittman",
+        "framing": "fit",
+        "illustration": true
+      },
+      {
+        "id": "black-hole-disk-edge",
+        "description": "Edge-on simulation of a black hole and luminous disk.",
+        "source": "https://svs.gsfc.nasa.gov/13326/",
+        "download": "https://svs.gsfc.nasa.gov/vis/a010000/a013300/a013326/BH_AccretionDisk_Sim_Stationary_WebSize.mp4",
+        "credit": "NASA Goddard Space Flight Center / Jeremy Schnittman",
+        "framing": "fit",
+        "illustration": true
+      }
+    ]
+  },
+  {
     "id": "saturn-rings-edge-on",
+    "category": "solar-system",
     "question": "Why do Saturn's rings seem to vanish?",
     "sources": ["https://science.nasa.gov/missions/hubble/hubble-views-saturn-ring-plane-crossing/", "https://science.nasa.gov/resource/the-great-crossing/"],
     "facts": ["Saturn's rings are very wide and very thin. Their apparent angle from Earth changes as Saturn and Earth orbit the Sun.", "Near a ring-plane crossing, our view is nearly edge-on. The rings can look like a thin line or seem to disappear in a small telescope. The rings themselves are still present.", "A similar visual effect occurs as Cassini crosses the ring plane. The Great Crossing is a sequence made from Cassini images with interpolated frames. The Hubble clip is a visualization of moons crossing in front of Saturn."],
     "assets": [
       {"id":"cassini-crossing","description":"Cassini sequence of Saturn's rings tilting to edge-on and opening on the unlit side, with interpolated frames.","source":"https://science.nasa.gov/resource/the-great-crossing/","download":"https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/PIA08356.mp4","credit":"NASA/JPL/Space Science Institute"},
-      {"id":"hubble-moons","description":"Hubble science visualization of Saturn with nearly edge-on rings and moons crossing in front.","source":"https://science.nasa.gov/asset/hubble/science-visualization-of-moons-crossing-the-face-of-saturn/","download":"https://assets.science.nasa.gov/content/dam/science/missions/hubble/solar-system/saturn/STScI-01EVSNZ5SYTNMHJNNABTMREH2J.mp4","credit":"NASA, ESA, Gregory Bacon (STScI)"}
+      {"id":"hubble-moons","framing":"fit","description":"Hubble science visualization of Saturn with nearly edge-on rings and moons crossing in front.","source":"https://science.nasa.gov/asset/hubble/science-visualization-of-moons-crossing-the-face-of-saturn/","download":"https://assets.science.nasa.gov/content/dam/science/missions/hubble/solar-system/saturn/STScI-01EVSNZ5SYTNMHJNNABTMREH2J.mp4","credit":"NASA, ESA, Gregory Bacon (STScI)"}
     ]
   },
   {
     "id": "jupiter-auroras-infrared",
+    "category": "solar-system",
     "question": "What can an infrared camera see in Jupiter's auroras?",
     "sources": ["https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/", "https://science.nasa.gov/photojournal/jupiters-southern-lights/"],
     "facts": ["Jupiter has auroras near its poles. The Webb aurora footage uses near-infrared observations, so it is not the view a person would see directly.", "Webb can detect light emitted by an ion called H3+, formed after energetic electrons collide with molecular hydrogen. The emission changed faster than scientists had expected.", "Juno's view of the southern aurora is a false-color animation. Distinguish it from the Webb observations and do not describe either palette as natural human-eye color."],
     "assets": [
-      {"id":"webb-jupiter","description":"Webb near-infrared aurora video next to a view of Jupiter that locates the aurora.","source":"https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/","download":"https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2025/05/STScI-01JT5Z6J9QYHQWVKVCQ3XW0VX9.mp4","credit":"NASA, ESA, CSA, STScI and contributors listed on the source page"},
+      {"id":"webb-jupiter","framing":"fit","description":"Webb near-infrared aurora video next to a view of Jupiter that locates the aurora.","source":"https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/","download":"https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2025/05/STScI-01JT5Z6J9QYHQWVKVCQ3XW0VX9.mp4","credit":"NASA, ESA, CSA, STScI and contributors listed on the source page"},
       {"id":"juno-south","description":"False-color animation of southern auroras from Juno spacecraft data.","source":"https://science.nasa.gov/photojournal/jupiters-southern-lights/","download":"https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia21/pia21643/PIA21643_looped-M4-900x900.mp4","credit":"NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM"}
     ]
   },
   {
     "id": "lunar-eclipse-red-moon",
+    "category": "solar-system",
     "question": "Why does the Moon turn red inside Earth's shadow?",
     "sources": ["https://svs.gsfc.nasa.gov/11828/", "https://svs.gsfc.nasa.gov/5604/", "https://svs.gsfc.nasa.gov/4341/"],
     "facts": ["A total lunar eclipse happens when the Moon moves into Earth's central shadow, the umbra, which blocks direct sunlight.", "Some sunlight passes through Earth's atmosphere and bends into the shadow. The atmosphere scatters more of the blue light, leaving redder light that can illuminate the Moon.", "The shadow-view footage visualizes the March 2026 eclipse. The view from the Moon is a visualization of the September 2015 eclipse. Do not imply they are recordings of the same event."],
     "assets": [
-      {"id":"lunar-shadow","description":"Diagram of the Moon moving through Earth's shadow during the March 2026 eclipse.","source":"https://svs.gsfc.nasa.gov/5604/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a005600/a005604/umbracam_gen_202603_720p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"},
+      {"id":"lunar-shadow","framing":"fit","description":"Diagram of the Moon moving through Earth's shadow during the March 2026 eclipse.","source":"https://svs.gsfc.nasa.gov/5604/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a005600/a005604/umbracam_gen_202603_720p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"},
       {"id":"earth-red-rim","description":"Animation from the Moon's point of view during a 2015 eclipse, showing a red rim around Earth.","source":"https://svs.gsfc.nasa.gov/4341/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a004300/a004341/from_moon_1080p30.mp4","credit":"NASA Scientific Visualization Studio"}
     ]
   },
   {
     "id": "solar-eclipse-moving-shadow",
+    "category": "solar-system",
     "question": "Why does a total solar eclipse trace a narrow path?",
     "sources": ["https://svs.gsfc.nasa.gov/20233/", "https://svs.gsfc.nasa.gov/5656/"],
     "facts": ["A solar eclipse occurs when the Moon passes between Earth and the Sun and casts a shadow on Earth.", "Only locations inside the central shadow see the solar disk completely covered. Farther out, a viewer in the partial shadow sees only part of the solar disk covered.", "As the Moon moves and Earth turns, the central shadow traces a moving path. The NASA globe animation visualizes the historical August 12, 2026 eclipse."],
     "assets": [
-      {"id":"sun-moon-geometry","description":"NASA animation of Moon passing between Earth and the Sun.","source":"https://svs.gsfc.nasa.gov/20233/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020200/a020233/Solar_eclipseHD.mp4","credit":"NASA Goddard Space Flight Center Conceptual Image Lab"},
+      {"id":"sun-moon-geometry","framing":"fit","description":"NASA animation of Moon passing between Earth and the Sun.","source":"https://svs.gsfc.nasa.gov/20233/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020200/a020233/Solar_eclipseHD.mp4","credit":"NASA Goddard Space Flight Center Conceptual Image Lab"},
       {"id":"eclipse-path-globe","description":"Vertical NASA visualization following the Moon's shadow across Earth on August 12, 2026.","source":"https://svs.gsfc.nasa.gov/5656/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a005600/a005656/eclipse_202608_global_v_1920p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"}
     ]
   },
   {
     "id": "why-moon-shows-same-face",
+    "category": "solar-system",
     "question": "If the Moon spins, why do we keep seeing the same face?",
     "sources": ["https://svs.gsfc.nasa.gov/4709/", "https://svs.gsfc.nasa.gov/14992/"],
     "facts": ["The Moon turns once per orbit, keeping nearly the same hemisphere facing Earth. This is called synchronous rotation or tidal locking.", "Imagine walking a circle around a friend and always facing them. Your body makes a complete turn even though your friend sees your face.", "The far side still sees sunlight. Its phases are opposite those of the near side at the same time."],
     "assets": [
-      {"id":"moon-spin-orbit","description":"The Moon rotating once through one orbit, with a yellow orientation line.","source":"https://svs.gsfc.nasa.gov/4709/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004709/orbit_720p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"},
-      {"id":"moon-near-far","description":"Side-by-side NASA animation of opposite lunar phases on the near and far sides.","source":"https://svs.gsfc.nasa.gov/14992/","download":"https://svs.gsfc.nasa.gov/vis/a010000/a014900/a014992/Moon_Phases_Near_Far_Waning_720.mp4","credit":"NASA Scientific Visualization Studio / Dan Gallagher"}
+      {"id":"moon-spin-orbit","framing":"fit","description":"The Moon rotating once through one orbit, with a yellow orientation line.","source":"https://svs.gsfc.nasa.gov/4709/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004709/orbit_720p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"},
+      {"id":"moon-near-far","framing":"fit","description":"Side-by-side NASA animation of opposite lunar phases on the near and far sides.","source":"https://svs.gsfc.nasa.gov/14992/","download":"https://svs.gsfc.nasa.gov/vis/a010000/a014900/a014992/Moon_Phases_Near_Far_Waning_720.mp4","credit":"NASA Scientific Visualization Studio / Dan Gallagher"}
     ]
   },
   {
     "id": "artemis-ii-flyby-path",
+    "category": "missions-and-instruments",
     "question": "Why did Artemis II loop around the Moon instead of landing?",
     "sources": ["https://svs.gsfc.nasa.gov/20412/", "https://svs.gsfc.nasa.gov/5633/"],
     "facts": ["Artemis II was a crewed test of Orion on a flyby around the far side of the Moon and back to Earth. NASA prepared the published route diagram before launch.", "The flyby was much higher than the close lunar orbits used by the Apollo missions and the Lunar Reconnaissance Orbiter.", "These are trajectory diagrams and artist's concepts. Do not claim footage is from a window or that the crew landed."],
     "assets": [
-      {"id":"orion-trajectory","description":"Nominal NASA Artemis II mission map showing departure, lunar flyby, and return.","source":"https://svs.gsfc.nasa.gov/20412/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020400/a020412/jsc2025m000169_Artemis_II_Mission_Map_720.mp4","credit":"NASA/JSC/Goddard"},
-      {"id":"orion-path-comparison","description":"NASA artist concept comparing Orion flyby altitude with LRO and the Apollo missions.","source":"https://svs.gsfc.nasa.gov/20412/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020400/a020412/20412_Artemis_II_Path_Comparison_720.mp4","credit":"NASA Scientific Visualization Studio / Kim Dongjae and Jonathan North"}
+      {"id":"orion-trajectory","framing":"fit","description":"Nominal NASA Artemis II mission map showing departure, lunar flyby, and return.","source":"https://svs.gsfc.nasa.gov/20412/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020400/a020412/jsc2025m000169_Artemis_II_Mission_Map_720.mp4","credit":"NASA/JSC/Goddard"},
+      {"id":"orion-path-comparison","framing":"fit","description":"NASA artist concept comparing Orion flyby altitude with LRO and the Apollo missions.","source":"https://svs.gsfc.nasa.gov/20412/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020400/a020412/20412_Artemis_II_Path_Comparison_720.mp4","credit":"NASA Scientific Visualization Studio / Kim Dongjae and Jonathan North"}
     ]
   },
   {
     "id": "webb-folding-mirror",
+    "category": "missions-and-instruments",
     "question": "How did Webb fit a mirror wider than its rocket?",
     "sources": ["https://science.nasa.gov/mission/webb/webbs-mirrors/", "https://svs.gsfc.nasa.gov/20339/"],
     "facts": ["Webb's primary mirror has eighteen hexagonal segments. It was wider than the available room in the rocket fairing.", "Two wings of the mirror folded for launch. Each wing carries three segments and unfolded in space.", "The footage shows NASA deployment animations. It is not live video from space."],
@@ -71,6 +242,7 @@
   },
   {
     "id": "earth-aurora-green-light",
+    "category": "solar-system",
     "question": "Why are the northern and southern lights so often green?",
     "sources": ["https://science.nasa.gov/sun/auroras/", "https://svs.gsfc.nasa.gov/30179/", "https://svs.gsfc.nasa.gov/1175/"],
     "facts": ["Auroras occur when energetic particles collide with atoms and molecules in Earth's upper atmosphere, causing them to emit light.", "Excited oxygen can emit green light near 100 kilometers altitude. Different gases and heights change the color.", "The ISS clip shows the southern lights. The IMAGE satellite material is a scientific observation, not the same event or an ordinary camera view."],
@@ -81,6 +253,7 @@
   },
   {
     "id": "mars-rover-dust-devil",
+    "category": "missions-and-instruments",
     "question": "What happened when a dust devil crossed a Mars rover?",
     "sources": ["https://science.nasa.gov/photojournal/nasas-perseverance-records-a-martian-dust-devil/", "https://science.nasa.gov/blog/experiencing-a-dust-devil/"],
     "facts": ["A dusty vortex passed over Perseverance on September 27, 2021. Its camera, weather instruments and microphone gathered complementary data.", "Scientists estimated it was 25 meters wide and at least 118 meters tall. These are estimates for that encounter only.", "One visual presents rover observations and a second is an animation from a different event or location. The edited Short replaces source audio, so do not tell viewers that a Martian recording is playing."],
@@ -91,6 +264,7 @@
   },
   {
     "id": "black-hole-bends-starlight",
+    "category": "solar-system",
     "question": "How can a black hole distort the stars behind it?",
     "sources": ["https://svs.gsfc.nasa.gov/14620/"],
     "facts": ["A black hole's gravity curves the paths of light. Light from background stars can reach us by different paths, stretching or duplicating their apparent positions.", "The lensing changes as a virtual observer moves. A dark shadow is surrounded by distorted background starlight.", "These are simulations of an isolated black hole, not images taken by a camera near one. A bright disk is not necessary for lensing."],
