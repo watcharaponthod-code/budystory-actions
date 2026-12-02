@@ -218,12 +218,11 @@ def youtube(route, query, data=None, content_type=None):
     return json.loads(request(VIDEO_API + route + '?' + urlencode(query), data=data, headers=headers, timeout=180))
 
 
-def channel_history():
+def verified_uploads_playlist():
     result = youtube('youtube/v3/channels', {'part': 'contentDetails', 'mine': 'true'})
     if [item['id'] for item in result['items']] != [CHANNEL]:
         raise RuntimeError('Maton connection did not resolve to VDstudio')
-    playlist = result['items'][0]['contentDetails']['relatedPlaylists']['uploads']
-    return youtube('youtube/v3/playlistItems', {'part': 'snippet,contentDetails', 'playlistId': playlist, 'maxResults': 50})['items']
+    return result['items'][0]['contentDetails']['relatedPlaylists']['uploads']
 
 
 def upload(final, topic, title):
@@ -250,6 +249,8 @@ def main():
     mode = os.environ['SPACE_MODE']
     if mode not in ('preview', 'dry-run', 'publish'):
         raise SystemExit('Unsupported workflow mode')
+    playlist = verified_uploads_playlist()
+    print('Maton authorization resolves to VDstudio', flush=True)
     directory = Path('space-shorts-output').resolve()
     directory.mkdir(exist_ok=True)
     with Media(directory) as media:
@@ -257,7 +258,8 @@ def main():
         if mode == 'preview':
             topic, plan = topics[0], PREVIEW
         else:
-            uploads = channel_history()
+            uploads = youtube('youtube/v3/playlistItems', {'part': 'snippet,contentDetails',
+                              'playlistId': playlist, 'maxResults': 50})['items']
             past = [v for v in uploads if 'VDstudio Short: ' in v['snippet'].get('description', '')]
             today = dt.datetime.now(THAI_ZONE).date()
             if mode == 'publish' and any(dt.datetime.fromisoformat(v['contentDetails']['videoPublishedAt']).astimezone(THAI_ZONE).date() == today for v in past if v['contentDetails'].get('videoPublishedAt')):
