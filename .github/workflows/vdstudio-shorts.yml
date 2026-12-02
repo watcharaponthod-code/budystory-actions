@@ -1,0 +1,39 @@
+name: VDstudio space Shorts
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Preview tests editing and longform music. Dry-run adds narration and the Cloudflare plan.'
+        type: choice
+        options: [preview, dry-run, publish]
+        default: preview
+  schedule:
+    - cron: '26 11 * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: vdstudio-space-shorts
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview') || (vars.SPACE_CF_FREE_CONFIRMED == 'true' && (github.event_name == 'workflow_dispatch' || vars.SPACE_AUTO_PUBLISH == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check media tools
+        run: command -v ffmpeg && command -v ffprobe
+      - name: Assemble VDstudio Short
+        env:
+          SPACE_MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
+          SPACE_AI_URL: ${{ vars.SPACE_AI_URL }}
+          SPACE_AI_KEY: ${{ secrets.SPACE_AI_KEY }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          CF_RUN_KEY: ${{ secrets.CF_RUN_KEY }}
+          MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
+          MATON_VD_CONNECTION: ${{ secrets.MATON_VD_CONNECTION }}
+        run: python3 -u space_shorts/render.py

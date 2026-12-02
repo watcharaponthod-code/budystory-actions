@@ -1,0 +1,22 @@
+[
+  {
+    "id": "saturn-rings-edge-on",
+    "question": "Why do Saturn's rings seem to vanish?",
+    "sources": ["https://science.nasa.gov/missions/hubble/hubble-views-saturn-ring-plane-crossing/", "https://science.nasa.gov/resource/the-great-crossing/"],
+    "facts": ["Saturn's rings are very wide and very thin. Their apparent angle from Earth changes as Saturn and Earth orbit the Sun.", "Near a ring-plane crossing, our view is nearly edge-on. The rings can look like a thin line or seem to disappear in a small telescope. The rings themselves are still present.", "A similar visual effect occurs as Cassini crosses the ring plane. The Great Crossing is a sequence made from Cassini images with interpolated frames. The Hubble clip is a visualization of moons crossing in front of Saturn."],
+    "assets": [
+      {"id":"cassini-crossing","description":"Cassini sequence of Saturn's rings tilting to edge-on and opening on the unlit side, with interpolated frames.","source":"https://science.nasa.gov/resource/the-great-crossing/","download":"https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/PIA08356.mp4","credit":"NASA/JPL/Space Science Institute"},
+      {"id":"hubble-moons","description":"Hubble science visualization of Saturn with nearly edge-on rings and moons crossing in front.","source":"https://science.nasa.gov/asset/hubble/science-visualization-of-moons-crossing-the-face-of-saturn/","download":"https://assets.science.nasa.gov/content/dam/science/missions/hubble/solar-system/saturn/STScI-01EVSNZ5SYTNMHJNNABTMREH2J.mp4","credit":"NASA, ESA, Gregory Bacon (STScI)"}
+    ]
+  },
+  {
+    "id": "jupiter-auroras-infrared",
+    "question": "What can an infrared camera see in Jupiter's auroras?",
+    "sources": ["https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/", "https://science.nasa.gov/photojournal/jupiters-southern-lights/"],
+    "facts": ["Jupiter has auroras near its poles. The Webb aurora footage uses near-infrared observations, so it is not the view a person would see directly.", "Webb can detect light emitted by an ion called H3+, formed after energetic electrons collide with molecular hydrogen. The emission changed faster than scientists had expected.", "Juno's view of the southern aurora is a false-color animation. Distinguish it from the Webb observations and do not describe either palette as natural human-eye color."],
+    "assets": [
+      {"id":"webb-jupiter","description":"Webb near-infrared aurora video next to a view of Jupiter that locates the aurora.","source":"https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/","download":"https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2025/05/STScI-01JT5Z6J9QYHQWVKVCQ3XW0VX9.mp4/jcr:content/renditions/STScI-01JT5Z66YM21X2GBXVGY2APVMH.mp4","credit":"NASA, ESA, CSA, STScI and contributors listed on the source page"},
+      {"id":"juno-south","description":"False-color animation of southern auroras from Juno spacecraft data.","source":"https://science.nasa.gov/photojournal/jupiters-southern-lights/","download":"https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia21/pia21643/PIA21643_looped-M4-900x900.mp4","credit":"NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM"}
+    ]
+  }
+]
