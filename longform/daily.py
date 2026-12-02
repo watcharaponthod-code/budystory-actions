@@ -50,6 +50,43 @@ def chrome():
         time.sleep(8)
 
 
+def notebook_context(browser):
+    import base64, gzip
+    if not NB_STATE:
+        raise RuntimeError('NB_STATE is missing')
+    saved = json.loads(gzip.decompress(base64.b64decode(NB_STATE)))
+    return browser.new_context(storage_state=saved['state'], user_agent=saved['ua'],
+                               locale='th-TH', timezone_id='Asia/Bangkok', accept_downloads=True)
+
+
+def notebook_home(page):
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+    import re
+    page.goto('https://notebooklm.google.com/', wait_until='domcontentloaded')
+    create_label = re.compile(r'^(?:(?:add|add_circle)\s+)?(?:Notebook ใหม่|สร้าง Notebook ใหม่|สร้างสมุดบันทึกใหม่|Create new(?: notebook)?|New notebook|Create notebook|สร้างใหม่)$', re.I)
+    create = page.get_by_role('button', name=create_label).or_(page.get_by_text(create_label)).first
+    try:
+        create.wait_for(state='visible', timeout=18000)
+    except PlaywrightTimeout as error:
+        location = urllib.parse.urlsplit(page.url)
+        landing = location.path.rstrip('/') in ('', '/landing', '/home')
+        sign_in_label = re.compile(r'^(Sign in|Log in|เข้าสู่ระบบ|ลงชื่อเข้าใช้)$', re.I)
+        sign_in = page.get_by_role('link', name=sign_in_label).or_(page.get_by_role('button', name=sign_in_label))
+        if location.hostname == 'accounts.google.com' or any(item.is_visible() for item in sign_in.all()):
+            raise RuntimeError('NotebookLM needs Google sign-in. Refresh NB_STATE before another production run.') from error
+        raise RuntimeError(f'NotebookLM create control unavailable (host={location.hostname}, home_path={landing}).') from error
+    return create
+
+
+def check_notebook():
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        with notebook_context(browser) as context:
+            notebook_home(context.new_page())
+    print('NotebookLM home loaded and the create control is visible')
+
+
 def notebook_audio(name, text, dest):
     """สร้าง notebook ใหม่ วางเนื้อหา สั่งภาพรวมแบบเสียงภาษาไทย รอ แล้วดาวน์โหลด → (ไฟล์ m4a, ชื่อที่ NotebookLM ตั้ง)"""
     from playwright.sync_api import sync_playwright
@@ -60,20 +97,15 @@ def notebook_audio(name, text, dest):
         f.unlink()
     with sync_playwright() as p:
         if NB_STATE:
-            import base64, gzip
-            saved = json.loads(gzip.decompress(base64.b64decode(NB_STATE)))
             b = p.chromium.launch(headless=True)
-            ctx = b.new_context(storage_state=saved['state'], user_agent=saved['ua'], locale='th-TH', timezone_id='Asia/Bangkok', accept_downloads=True)
+            ctx = notebook_context(b)
         else:
             b = p.chromium.connect_over_cdp(CDP, timeout=120000)
             ctx = b.contexts[0]
         page = ctx.new_page()
         page.set_default_timeout(60000)
         page.set_viewport_size({'width': 930, 'height': 920})   # จอแคบ = หน้าแบบแท็บ Sources/แชท/Studio ที่สคริปต์นี้รู้จัก (จอกว้างเป็น 3 คอลัมน์ ปุ่มคนละแบบ)
-        page.goto('https://notebooklm.google.com/', wait_until='domcontentloaded')
-        page.wait_for_timeout(6000)
-        assert 'accounts.google.com' not in page.url, 'หลุดล็อกอิน Google — cookie หมดอายุ/Google ตัด ต้องส่ง NB_STATE ใหม่' if NB_STATE else 'Chrome ช่องใหม่หลุดล็อกอิน Google — ต้องล็อกอินใหม่ในหน้าต่างพอร์ต 9334'
-        page.get_by_text('Notebook ใหม่').first.click()
+        notebook_home(page).click(timeout=20000)
         page.wait_for_url('**/notebook/**')
         page.wait_for_timeout(5000)
         page.get_by_text('Sources', exact=True).first.click(); page.wait_for_timeout(2500)
@@ -190,6 +222,9 @@ def run_all():
 
 
 if __name__ == '__main__':
+    if '--check-notebook' in sys.argv:
+        check_notebook()
+        sys.exit(0)
     if '--all' in sys.argv:
         sys.exit(0 if run_all() else 1)
     try:

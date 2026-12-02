@@ -14,6 +14,10 @@ on:
   workflow_dispatch:
     inputs:
       force: { description: 'รันแม้วันนี้รันไปแล้ว', required: false, default: 'false' }
+      diagnose:
+        description: 'Check NotebookLM sign-in and create button without generating or uploading'
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # จด used.json + last_run.txt กลับเข้า repo
@@ -23,7 +27,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  diagnose:
+    if: inputs.diagnose == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Check NotebookLM home
+        env:
+          NB_STATE: ${{ secrets.NB_STATE }}
+        run: |
+          pip install -q playwright==1.49.1
+          python -m playwright install chromium
+          python longform/daily.py --check-notebook
   post:
+    if: inputs.diagnose != true
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
