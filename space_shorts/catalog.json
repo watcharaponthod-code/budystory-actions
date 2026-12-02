@@ -15,8 +15,28 @@
     "sources": ["https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/", "https://science.nasa.gov/photojournal/jupiters-southern-lights/"],
     "facts": ["Jupiter has auroras near its poles. The Webb aurora footage uses near-infrared observations, so it is not the view a person would see directly.", "Webb can detect light emitted by an ion called H3+, formed after energetic electrons collide with molecular hydrogen. The emission changed faster than scientists had expected.", "Juno's view of the southern aurora is a false-color animation. Distinguish it from the Webb observations and do not describe either palette as natural human-eye color."],
     "assets": [
-      {"id":"webb-jupiter","description":"Webb near-infrared aurora video next to a view of Jupiter that locates the aurora.","source":"https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/","download":"https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2025/05/STScI-01JT5Z6J9QYHQWVKVCQ3XW0VX9.mp4/jcr:content/renditions/STScI-01JT5Z66YM21X2GBXVGY2APVMH.mp4","credit":"NASA, ESA, CSA, STScI and contributors listed on the source page"},
+      {"id":"webb-jupiter","description":"Webb near-infrared aurora video next to a view of Jupiter that locates the aurora.","source":"https://science.nasa.gov/asset/webb/pullout-of-aurora-observations-on-jupiter/","download":"https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2025/05/STScI-01JT5Z6J9QYHQWVKVCQ3XW0VX9.mp4","credit":"NASA, ESA, CSA, STScI and contributors listed on the source page"},
       {"id":"juno-south","description":"False-color animation of southern auroras from Juno spacecraft data.","source":"https://science.nasa.gov/photojournal/jupiters-southern-lights/","download":"https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia21/pia21643/PIA21643_looped-M4-900x900.mp4","credit":"NASA/JPL-Caltech/SwRI/ASI/INAF/JIRAM"}
+    ]
+  },
+  {
+    "id": "lunar-eclipse-red-moon",
+    "question": "Why does the Moon turn red inside Earth's shadow?",
+    "sources": ["https://svs.gsfc.nasa.gov/11828/", "https://svs.gsfc.nasa.gov/5604/", "https://svs.gsfc.nasa.gov/4341/"],
+    "facts": ["A total lunar eclipse happens when the Moon moves into Earth's central shadow, the umbra, which blocks direct sunlight.", "Some sunlight passes through Earth's atmosphere and bends into the shadow. The atmosphere scatters more of the blue light, leaving redder light that can illuminate the Moon.", "The shadow-view footage visualizes the March 2026 eclipse. The view from the Moon is a visualization of the September 2015 eclipse. Do not imply they are recordings of the same event."],
+    "assets": [
+      {"id":"lunar-shadow","description":"Diagram of the Moon moving through Earth's shadow during the March 2026 eclipse.","source":"https://svs.gsfc.nasa.gov/5604/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a005600/a005604/umbracam_gen_202603_720p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"},
+      {"id":"earth-red-rim","description":"Animation from the Moon's point of view during a 2015 eclipse, showing a red rim around Earth.","source":"https://svs.gsfc.nasa.gov/4341/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a004300/a004341/from_moon_1080p30.mp4","credit":"NASA Scientific Visualization Studio"}
+    ]
+  },
+  {
+    "id": "solar-eclipse-moving-shadow",
+    "question": "Why does a total solar eclipse trace a narrow path?",
+    "sources": ["https://svs.gsfc.nasa.gov/20233/", "https://svs.gsfc.nasa.gov/5656/"],
+    "facts": ["A solar eclipse occurs when the Moon passes between Earth and the Sun and casts a shadow on Earth.", "Only locations inside the central shadow see the solar disk completely covered. Farther out, a viewer in the partial shadow sees only part of the solar disk covered.", "As the Moon moves and Earth turns, the central shadow traces a moving path. The NASA globe animation visualizes the historical August 12, 2026 eclipse."],
+    "assets": [
+      {"id":"sun-moon-geometry","description":"NASA animation of Moon passing between Earth and the Sun.","source":"https://svs.gsfc.nasa.gov/20233/","download":"https://svs.gsfc.nasa.gov/vis/a020000/a020200/a020233/Solar_eclipseHD.mp4","credit":"NASA Goddard Space Flight Center Conceptual Image Lab"},
+      {"id":"eclipse-path-globe","description":"Vertical NASA visualization following the Moon's shadow across Earth on August 12, 2026.","source":"https://svs.gsfc.nasa.gov/5656/","download":"https://svs.gsfc.nasa.gov/vis/a000000/a005600/a005656/eclipse_202608_global_v_1920p30.mp4","credit":"NASA Scientific Visualization Studio / Ernie Wright"}
     ]
   }
 ]
