@@ -182,7 +182,7 @@ def assemble(directory, plan, assets, music, mode):
         if mode == 'preview':
             ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 11, voice, cwd=directory)
         elif reviewed:
-            samples, sample_rate = narrator.create(scene['voice'], voice='af_heart', speed=0.94, lang='en-us')
+            samples, sample_rate = narrator.create(scene['voice'], voice='af_heart', speed=0.80, lang='en-us')
             if not samples.size or abs(samples).max() < 0.02:
                 raise RuntimeError('The reviewed narration is silent')
             soundfile.write(voice, samples, sample_rate, subtype='PCM_16')
@@ -192,9 +192,9 @@ def assemble(directory, plan, assets, music, mode):
     spoken_length = sum(durations)
     target_length = max(50, min(56, spoken_length))
     speed = spoken_length / target_length
+    print(f'Narration duration: {spoken_length:.2f}s before tempo adjustment ({mode})', flush=True)
     if not 0.76 <= speed <= 1.24 or min(durations) < 3:
         raise RuntimeError('Narration does not fit a one-minute Short at a natural speed')
-    print(f'Narration duration: {spoken_length:.2f}s before tempo adjustment ({mode})', flush=True)
     offsets = {key: 0 for key in assets}
     for index, (seconds, scene) in enumerate(zip(durations, plan['scenes'])):
         length = seconds / speed
