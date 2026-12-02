@@ -172,13 +172,20 @@ def assemble(directory, plan, assets, music, mode):
     durations = []
     reviewed = mode.startswith('reviewed-')
     extension = 'wav' if reviewed else 'mp3'
+    if reviewed:
+        import soundfile
+        from kokoro_onnx import Kokoro
+        model = Path(os.environ['SPACE_VOICE_DIR'])
+        narrator = Kokoro(str(model / 'voice.onnx'), str(model / 'voices.bin'))
     for index, scene in enumerate(plan['scenes']):
         voice = directory / f'voice{index}.{extension}'
         if mode == 'preview':
             ffmpeg('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', 11, voice, cwd=directory)
         elif reviewed:
-            subprocess.run([os.environ['SPACE_PIPER_PY'], '-m', 'piper', '-m', os.environ['SPACE_PIPER_MODEL'],
-                            '-f', str(voice), '--', scene['voice']], check=True, timeout=40)
+            samples, sample_rate = narrator.create(scene['voice'], voice='af_heart', speed=0.94, lang='en-us')
+            if not samples.size or abs(samples).max() < 0.02:
+                raise RuntimeError('The reviewed narration is silent')
+            soundfile.write(voice, samples, sample_rate, subtype='PCM_16')
         else:
             voice.write_bytes(cloudflare('/voice', {'text': scene['voice']}))
         durations.append(float(probe(voice)['format']['duration']))
