@@ -62,19 +62,32 @@ def notebook_context(browser):
 def notebook_home(page):
     from playwright.sync_api import TimeoutError as PlaywrightTimeout
     import re
-    page.goto('https://notebooklm.google.com/', wait_until='domcontentloaded')
-    create_label = re.compile(r'^(?:(?:add|add_circle)\s+)?(?:Notebook ใหม่|สร้าง Notebook ใหม่|สร้างสมุดบันทึกใหม่|Create new(?: notebook)?|New notebook|Create notebook|สร้างใหม่)$', re.I)
+    page.goto('https://notebook.google.com/', wait_until='domcontentloaded')
+    create_label = re.compile(r'^(?:[+＋]\s*|(?:add|add_circle)\s*)?(?:Notebook ใหม่|สร้าง Notebook ใหม่|โน้ตบุ๊กใหม่|สร้างโน้ตบุ๊กใหม่|สร้างสมุดบันทึกใหม่|Create (?:a )?new(?: notebook)?|New notebook|Create (?:a )?notebook|สร้างใหม่)$', re.I)
     create = page.get_by_role('button', name=create_label).or_(page.get_by_text(create_label)).first
     try:
         create.wait_for(state='visible', timeout=18000)
     except PlaywrightTimeout as error:
         location = urllib.parse.urlsplit(page.url)
-        landing = location.path.rstrip('/') in ('', '/landing', '/home')
-        sign_in_label = re.compile(r'^(Sign in|Log in|เข้าสู่ระบบ|ลงชื่อเข้าใช้)$', re.I)
+        route = re.sub(r'(?<=/u/)\d+|(?<=/notebook/)[^/]+|(?<=/notebooks/)[^/]+', '[redacted]', location.path)
+        route = re.sub(r'[a-zA-Z0-9_-]{18,}', '[redacted]', route)[:90]
+        sign_in_label = re.compile(r'^(Sign in|Log in|เข้าสู่ระบบ|ลงชื่อเข้าใช้)(?:\s.*)?$', re.I)
         sign_in = page.get_by_role('link', name=sign_in_label).or_(page.get_by_role('button', name=sign_in_label))
         if location.hostname == 'accounts.google.com' or any(item.is_visible() for item in sign_in.all()):
             raise RuntimeError('NotebookLM needs Google sign-in. Refresh NB_STATE before another production run.') from error
-        raise RuntimeError(f'NotebookLM create control unavailable (host={location.hostname}, home_path={landing}).') from error
+        flags = page.evaluate("""() => {
+            const text = document.body.innerText;
+            return {
+              marketing: /Understand anything|Sign in to Gemini Notebook|ลงชื่อเข้าใช้ Gemini Notebook/i.test(text),
+              consent: /Privacy & Terms|Terms of Service|ข้อกำหนดในการให้บริการ/i.test(text),
+              notebookUi: /My notebooks|Notebook ใหม่|โน้ตบุ๊ก|สมุดบันทึก|Create new|Recent notebooks/i.test(text),
+              unavailable: /unavailable|not available|not supported|ไม่พร้อมใช้งาน/i.test(text),
+              buttons: document.querySelectorAll('button,[role=button]').length,
+            };
+        }""")
+        if flags['marketing']:
+            raise RuntimeError('Gemini Notebook showed the signed-out landing page. Refresh NB_STATE.') from error
+        raise RuntimeError(f'Gemini Notebook create control unavailable (host={location.hostname}, route={route}, signals={flags}).') from error
     return create
 
 
