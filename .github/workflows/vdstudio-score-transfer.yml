@@ -1,0 +1,33 @@
+name: Transfer VDstudio score access
+on: workflow_dispatch
+permissions: {}
+jobs:
+  seal:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: python3 -m pip install --quiet PyNaCl==1.6.2
+      - env:
+          TARGET_PUBLIC_KEY: qrTrYfidoxwjM3svoMCPaa1SZXPQZze0bofsdp/yYQQ=
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          CF_RUN_KEY: ${{ secrets.CF_RUN_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib
+          from nacl.public import PublicKey, SealedBox
+          public = PublicKey(base64.b64decode(os.environ["TARGET_PUBLIC_KEY"]))
+          box = SealedBox(public)
+          names = ("WORKER_URL", "CF_RUN_KEY")
+          assert all(os.environ.get(name) for name in names)
+          payload = {
+              name: base64.b64encode(box.encrypt(os.environ[name].encode())).decode()
+              for name in names
+          }
+          pathlib.Path("sealed.json").write_text(json.dumps(payload))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vdstudio-sealed-secrets
+          path: sealed.json
+          retention-days: 1
