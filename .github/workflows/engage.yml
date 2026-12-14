@@ -1,12 +1,19 @@
 name: engage
 
+# คอมเมนต์คำถามเลือก 2 ทาง 1 อันใต้คลิปใหม่ของช่อง BudyStory เอง (ไม่ตอบคนดู ไม่ไปช่องอื่น ไม่แก้ค่าช่อง)
+# ปักหมุดทำผ่าน API ไม่ได้
+
 on:
   schedule:
-    - cron: '30 8 * * *'   # 15:30 Asia/Bangkok — หลัง Worker budystory-upload ลงคลิปเสร็จ
+    - cron: '17 5 * * *'   # 12:17 ไทย — หลังคลิปรอบเช้าลงครบ
+    - cron: '43 8 * * *'   # 15:43 ไทย — เก็บตกคลิปที่ลงหลังโควตารีเซ็ต
+  push:
+    branches: [main]
+    paths: ['scripts/yt_engage.py', '.github/workflows/engage.yml']
   workflow_dispatch:
     inputs:
       video_id:
-        description: 'เจาะจงคลิปเดียว (เว้นว่าง = ยิงคอมเมนต์ทุกคลิปใหม่ใน 26 ชม.)'
+        description: 'เจาะจงคลิปเดียว (เว้นว่าง = คลิป public ใหม่ใน 30 ชม.)'
         required: false
         default: ''
 
@@ -23,20 +30,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Install deps
-        run: pip install requests
-
-      - name: Post channel comments on new clips + optional featured-video pin
-        run: python scripts/yt_engage.py
+      - name: Check comment rules
+        run: python scripts/test_yt_engage.py
+      - name: Post one question comment on new clips
+        run: python -u scripts/yt_engage.py
         env:
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MATON_API_KEY: ${{ secrets.MATON_API_KEY }}
           YT_CHANNEL_ID: ${{ vars.YT_CHANNEL_ID }}
           TARGET_VIDEO_ID: ${{ github.event.inputs.video_id || '' }}
-          FEATURED_ENABLED: ${{ vars.FEATURED_ENABLED || 'false' }}
+          PYTHONIOENCODING: utf-8
